@@ -2840,7 +2840,7 @@ function namesFrame() {
 // and its large forms edged in neon. Built here at the fleet's scale (hull 10 units, as L), bow at -X as every ship here.
 // Each side has its own accent, the drones' colours: White cyan, Black amber. The sail carries the piece and her name in
 // gold thread (the Moon Racer banner, with the piece where the project's emblem was).
-const RACER_NEON = { w: 0x35e6ff, b: 0xff8a2a };
+const RACER_NEON = { w: 0x35e6ff, b: 0xff8a2a, amenti: 0xffd23a, gannlab: 0x35e6ff, chess: 0xff2bd6, x: 0x7cff4f, amentilive: 0xff7a18 };   // the two sides, and the Moon Racer fleet's own five
 const RACER = { mats: null, side: {} };
 function racerGild(seed) {
   const W = 512, H = 128;
@@ -2908,7 +2908,7 @@ function racerGild(seed) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
-function racerSail(cls, side, name) {
+function racerSail(cls, side, name, emblem) {
   const W = 512, H = 768, dark = side === 'b';
   const cloth = document.createElement('canvas'); cloth.width = W; cloth.height = H;
   const glow = document.createElement('canvas'); glow.width = W; glow.height = H;
@@ -2929,7 +2929,7 @@ function racerSail(cls, side, name) {
       ctx.fillStyle = grad; ctx.strokeStyle = grad; draw(ctx);
     }
   }
-  const glyph = PLATE_GLYPH[cls] || '', words = (name || '').toUpperCase().split(/\s+/).filter(Boolean);
+  const glyph = emblem || PLATE_GLYPH[cls] || '', words = (name || '').toUpperCase().split(/\s+/).filter(Boolean);
   const lines = []; for (const w of words) { const l = lines[lines.length - 1]; if (l && (l + ' ' + w).length <= 11) lines[lines.length - 1] = l + ' ' + w; else lines.push(w); }
   thread(ctx => {
     ctx.textAlign = 'center';
@@ -2984,7 +2984,7 @@ function racerMats(side) {
   }
   return { ...RACER.mats, ...RACER.side[side] };
 }
-function buildRacer(cls, side, name) {
+function buildRacer(cls, side, name, emblem) {
   const M = racerMats(side), ship = new THREE.Group(), neonHue = RACER_NEON[side];
   const sailW = 5, sailH = sailW * 1.5, HULL_L = sailW * 2, HULL_W = sailW * 0.8, HULL_H = sailH * 0.32;
   const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x || 0, y || 0, z || 0); ship.add(m); return m; };
@@ -3034,7 +3034,7 @@ function buildRacer(cls, side, name) {
   const sailX = mastX - sailW * 0.2, yardY = deckTop + mastH - sailH * 0.1;
   add(new THREE.CylinderGeometry(mastR * 0.85, mastR * 0.85, sailW * 1.25, 8), M.mast, sailX, yardY, 0).rotation.x = Math.PI / 2;
   for (const zS of [-1, 1]) add(new THREE.SphereGeometry(mastR * 1.1, 8, 6), M.gold, sailX, yardY, zS * sailW * 0.625);
-  const clothW = sailW * 1.15, clothH = sailH * 1.125, ST = racerSail(cls, side, name);
+  const clothW = sailW * 1.15, clothH = sailH * 1.125, ST = racerSail(cls, side, name, emblem);
   const sailMat = new THREE.MeshStandardMaterial({ map: ST.map, emissiveMap: ST.emissive, color: 0xffffff, roughness: 0.82, metalness: 0, emissive: 0xffe8a8, emissiveIntensity: 0.85, side: THREE.DoubleSide });
   const cloth = add(new THREE.PlaneGeometry(clothW, clothH, 1, 1), sailMat, sailX, yardY - clothH / 2, 0); cloth.rotation.y = -Math.PI / 2;
   add(new THREE.PlaneGeometry(sailW * 0.42, sailW * 0.1), new THREE.MeshStandardMaterial({ color: 0xc4202c, side: THREE.DoubleSide, roughness: 0.9 }), mastX, deckTop + mastH - sailW * 0.1, sailW * 0.2).rotation.y = -Math.PI / 2;
@@ -3087,6 +3087,7 @@ function racerFrame(t) {            // the drive at work: a slow neon throb per 
   const each = g => { const r = g && g.userData.racer; if (r) r.thrusters.forEach((sp, i) => sp.material.opacity = 0.55 + 0.25 * Math.sin(t * 13 + r.phase + i * 2.1)); };
   for (const f of fleet) each(f.ship);
   for (const m of MUSTER.ships) each(m.ship);
+  for (const m of VOLLEY.list) each(m.ship);
 }
 function place(side, sqX, sqZ, cls, name) {
   cls = cls || shipClass; sternName = name || null;
@@ -5040,16 +5041,82 @@ const DIRIGIBLE = SK ? buildDirigible() : null; if (DIRIGIBLE) scene.add(DIRIGIB
 // After the launch she does not hang under the board: she gets under way, bows first, and settles into a wide circuit
 // of the area (3.5 km round, about ten minutes a lap), banking into the turn. A new launch brings her back on station.
 const DIR = { away: false, s: 0, v: 0, t0: performance.now(), R: 3500 };
-function dirigibleHome() { DIR.away = false; DIR.s = DIR.v = 0; if (DIRIGIBLE) { DIRIGIBLE.position.set(0, DIRIGIBLE_Y, 0); DIRIGIBLE.rotation.set(0, 0, 0); } }
+// Her station for a launch: not under the board but off White's quarter, 4 km out and 700 m below, bows toward the board,
+// so the launch is a flight: each craft lifts out of her bay, runs out ahead of her, climbs and turns in to its place.
+const DIR_HOME = new THREE.Vector3(2600, -700, 3300), DIR_YAW = Math.atan2(-(0 - DIR_HOME.z), -(0 - DIR_HOME.x)) * -1;
+const DIR_TOUR = new THREE.CatmullRomCurve3([[2.6, 3.3], [-3, 6.5], [-10, 4], [-13.5, -3], [-15.5, -11], [-10, -17], [0, -14], [6, -6], [4.6, 0.5]]
+  .map(([x, z]) => new THREE.Vector3(x * 1000, DIR_HOME.y + 60, z * 1000)), true, 'centripetal');   // km east / south of the board
+DIR_TOUR.points[0].y = DIR_HOME.y; const DIR_TOUR_LEN = DIR_TOUR.getLength();
+function dirigibleHome() { DIR.away = false; DIR.s = DIR.v = 0; DIR.yaw = null; DIR.bank = 0; if (DIRIGIBLE) { DIRIGIBLE.position.copy(DIR_HOME); DIRIGIBLE.rotation.set(0, DIR_YAW, 0); DIRIGIBLE.updateMatrixWorld(true); } }
+if (DIRIGIBLE) dirigibleHome();
 function dirigibleFrame(dt) {
   if (!DIRIGIBLE) return;
   if (MUSTER.sky) { if (DIR.s) dirigibleHome(); return; }
   if (!DIR.away && performance.now() - DIR.t0 > 45000) DIR.away = true;     // no launch to watch: she leaves on her own
   if (!DIR.away) return;
-  DIR.v = Math.min(38, DIR.v + dt * 1.1); DIR.s += DIR.v * dt;             // a slow run-up to cruising speed
-  const R = DIR.R, ph = DIR.s / R;
-  DIRIGIBLE.position.set(-R * Math.sin(ph), DIRIGIBLE_Y + 60 * Math.min(1, DIR.s / 3000), R * (1 - Math.cos(ph)));
-  DIRIGIBLE.rotation.set(0, ph, 0); DIRIGIBLE.rotateX(-0.06 * Math.min(1, DIR.v / 38));   // heeling a little into the turn
+  DIR.v = Math.min(55, DIR.v + dt * 1.4); DIR.s += DIR.v * dt;             // a slow run-up to cruising speed
+  // she tours the area: south of the board and in over the coast, up past the pads, out to sea and round again (a closed
+  // loop of about 60 km, some twenty minutes at cruising speed), banking into each turn
+  const tg = DIR_TOUR.getTangentAt((DIR.s / DIR_TOUR_LEN) % 1), P = DIR_TOUR.getPointAt((DIR.s / DIR_TOUR_LEN) % 1), turn = THREE.MathUtils.smoothstep(DIR.s, 0, 900);
+  DIRIGIBLE.position.copy(P);
+  const yw = Math.atan2(tg.z, -tg.x);                                         // bow is -X
+  let d = Math.atan2(Math.sin(yw - DIR_YAW), Math.cos(yw - DIR_YAW));
+  const yaw = DIR_YAW + d * turn, prev = DIR.yaw ?? yaw; DIR.yaw = yaw;
+  const rate = dt > 0 ? Math.atan2(Math.sin(yaw - prev), Math.cos(yaw - prev)) / dt : 0;
+  DIR.bank = (DIR.bank || 0) + (THREE.MathUtils.clamp(-rate * 6, -0.12, 0.12) - (DIR.bank || 0)) * Math.min(1, dt);
+  DIRIGIBLE.rotation.set(0, yaw, 0); DIRIGIBLE.rotateX(DIR.bank);
+  if (DIR.s > 4000 && Math.hypot(P.x, P.z) < 5600 && performance.now() - VOLLEY.last > 300000) volley();   // passing the board: a flyby
+}
+// ---- the flyby: as she passes the board on her tour, the dirigible lets go a volley of the Moon Racer fleet's own five
+// craft. They lift out of her bays, run in at the board, sweep low across it in a loose line, then climb away over the
+// horizon and out of sight, each drawing a vapour trail that spreads and fades behind her. Past 7 km they are drawn by
+// direction like the rockets, so they shrink into the distance at their true size.
+const VOLLEY_FLEET = [['amenti', 'Amenti Interface', '☥'], ['gannlab', 'GannLab', '⚑'], ['chess', 'Treasure Chess', '♞'], ['x', 'X', '✕'], ['amentilive', 'Amenti.live', '☉']];
+const VOLLEY = { list: [], last: -1e9 };
+function volley() {
+  if (!DIRIGIBLE || VOLLEY.list.length) return;
+  DIRIGIBLE.updateMatrixWorld(true); VOLLEY.last = performance.now();
+  const from = DIRIGIBLE.position.clone(), dir = new THREE.Vector3(-from.x, 0, -from.z).normalize(), across = new THREE.Vector3(-dir.z, 0, dir.x);
+  VOLLEY_FLEET.forEach(([key, title, emblem], i) => {
+    const g = mergeShip(buildRacer('racer', key, title, emblem)); g.scale.setScalar(SCALE);
+    const holder = new THREE.Group(); holder.add(g); const v = vortexUnder(9 * SCALE, RACER_NEON[key]); v.position.y = -5; holder.add(v); scene.add(holder);
+    const bay = 2 * i + 4, B = DIRIGIBLE.localToWorld(BAYS[bay].clone().sub(new THREE.Vector3(0, DIRIGIBLE_Y, 0))), lane = (i - 2) * 140;
+    const pts = [B, B.clone().add(new THREE.Vector3(0, 90, 0)),
+      from.clone().lerp(new THREE.Vector3(0, 0, 0), 0.45).add(new THREE.Vector3(0, 120, 0)).addScaledVector(across, lane * 2),
+      new THREE.Vector3(0, 220 + Math.abs(i - 2) * 40, 0).addScaledVector(across, lane).addScaledVector(dir, -300),   // low over the board
+      new THREE.Vector3(0, 900, 0).addScaledVector(across, lane * 1.5).addScaledVector(dir, 3500),
+      new THREE.Vector3(0, 6000, 0).addScaledVector(across, lane * 4).addScaledVector(dir, 20000),
+      new THREE.Vector3(0, 30000, 0).addScaledVector(across, lane * 12).addScaledVector(dir, 90000)];   // up and over the horizon
+    const path = new THREE.CatmullRomCurve3(pts, false, 'centripetal'), trail = makeTrail(false); scene.add(trail);
+    VOLLEY.list.push({ key, holder, ship: g, vortex: v, path, trail, start: 0.7 * i, t: 0, yaw: DIR_YAW, along: 0, done: false });
+  });
+}
+const VOLLEY_T = 46, _vP = new THREE.Vector3();
+function volleyFrame(dt) {
+  if (!VOLLEY.list.length) return;
+  const now = performance.now() / 1000; let alive = false;
+  for (const m of VOLLEY.list) {
+    m.t += dt; const u = Math.min(1, Math.max(0, (m.t - m.start) / VOLLEY_T)), k = Math.pow(u, 2.3);   // slow out of the bay, then faster and faster
+    if (!m.done) {
+      _vP.copy(m.path.getPointAt(k));
+      farPlace(m.holder, _vP, 1);
+      const tg = m.path.getTangentAt(Math.min(0.999, Math.max(0.001, k))), want = Math.atan2(tg.z, -tg.x);
+      if (m.t > m.start) { const d = Math.atan2(Math.sin(want - m.yaw), Math.cos(want - m.yaw)), prev = m.yaw; m.yaw += d * Math.min(1, dt * 3);
+        m.bank = (m.bank || 0) + (THREE.MathUtils.clamp(-(m.yaw - prev) / Math.max(dt, 1e-3) * 0.9, -0.6, 0.6) - (m.bank || 0)) * Math.min(1, dt * 4); }
+      m.holder.rotation.set(0, m.yaw, 0); m.ship.rotation.x = m.bank || 0; m.ship.rotation.z = -Math.min(0.5, Math.max(0, tg.y) * 1.2);
+      const pts = m.trail.userData.pts, last = pts.length ? pts[pts.length - 1].P : null, far = _vP.length(), step = 40 + far * 0.02;
+      if (m.t > m.start + 1.2 && (!last || _vP.distanceTo(last) > step) && pts.length < TRAIL_MAX) {
+        if (last) m.along += _vP.distanceTo(last) / 140; pts.push({ P: _vP.clone(), h: 0, born: now, along: m.along });
+      }
+      if (u >= 1) { m.done = true; m.holder.visible = false; m.doneAt = now; }
+    }
+    const lit = 0.25 + 0.75 * skyMat.uniforms.groundLight.value;
+    drawTrail(m.trail, now,
+      (p, age) => 10 + age * 3.2 + p.P.length() * 0.004,                          // a pencil line at first, spreading as it ages
+      (p, age) => { const f = Math.max(0, 1 - age / 34); return [0.95 * lit, 0.97 * lit, lit, 0.55 * f * f]; });
+    if (!m.done || now - m.doneAt < 36) alive = true;
+  }
+  if (!alive) { for (const m of VOLLEY.list) { scene.remove(m.holder, m.trail); m.trail.geometry.dispose(); } VOLLEY.list = []; }
 }
 // ---- every frame: the fleet hovers, the vortices turn, the drones spin slowly
 function skyFrame(t, dt) {
@@ -5062,10 +5129,11 @@ function skyFrame(t, dt) {
     if (f.drone) { f.ship.rotation.y += dt * 0.35; f.ship.children.forEach(spin); }
   }
   for (const m of MUSTER.ships) { if (m.vortex) spin(m.vortex); if (m.drone) { m.ship.rotation.y += dt * 0.35; m.ship.children.forEach(spin); } }
-  racerFrame(t); dirigibleFrame(dt);
+  racerFrame(t); dirigibleFrame(dt); volleyFrame(dt);
   rocketFrame(dt);
 }
 // ---- the launch: each ship rises out of its own bay and climbs to its place in the wedge on the board above
+const FLY = 16;   // seconds from bay to board
 function skyMuster(names, side) {
   dirigibleHome();   // back on station under the board, her bays where the ships wait
   const nm = (r, c) => (names && names[r] && names[r][c]) || null, back = side === 'w' ? 7 : 0, prow = side === 'w' ? 6 : 1;
@@ -5074,19 +5142,20 @@ function skyMuster(names, side) {
     if (!drone) { const pc = masthead(cls, side, g.userData.top); if (pc) g.add(pc); }
     const holder = new THREE.Group(); holder.add(g);
     const v = vortexUnder(drone ? 40 : (g.userData.L || 10) * SCALE * 0.9); v.position.y = drone ? 2 : -5; holder.add(v);
-    const B = BAYS[bay].clone(), W = wedgePos(side, kind === 'pawn' ? prow : back, file); W.y = drone ? 12 : 5;
-    holder.position.copy(B); holder.rotation.y = homeYaw(side); scene.add(holder);
-    const path = new THREE.CatmullRomCurve3([B, B.clone().add(new THREE.Vector3(0, 110, 0)), new THREE.Vector3(B.x * 0.6 + W.x * 0.4, DIRIGIBLE_Y * 0.45, B.z * 0.4 + W.z * 0.6),
-      new THREE.Vector3(W.x, W.y + 40, W.z * 0.96), W], false, 'centripetal');
-    return { kind, file, cls, name, holder, ship: g, vortex: v, drone, path, start: Infinity, len: 1, s: 0 };
+    const B = DIRIGIBLE.localToWorld(BAYS[bay].clone().sub(new THREE.Vector3(0, DIRIGIBLE_Y, 0))), W = wedgePos(side, kind === 'pawn' ? prow : back, file); W.y = drone ? 12 : 5;
+    holder.position.copy(B); holder.rotation.y = DIR_YAW; scene.add(holder);
+    const ahead = DIRIGIBLE.localToWorld(new THREE.Vector3(-1500 - (bay % 8) * 60, 380, BAYS[bay].z * 3));   // out past her bows, climbing, each on her own line
+    const wide = new THREE.Vector3(W.x * 1.6 + (bay % 2 ? 260 : -260), 150, W.z + 1300);                         // swinging round behind the wedge
+    const path = new THREE.CatmullRomCurve3([B, B.clone().add(new THREE.Vector3(0, 90, 0)), ahead, wide, new THREE.Vector3(W.x, W.y + 50, W.z + 260), W], false, 'centripetal');
+    return { kind, file, cls, name, holder, ship: g, vortex: v, drone, path, start: Infinity, len: 1, s: 0, yaw: DIR_YAW, home: homeYaw(side) };
   };
   const order = []; let bay = 0;
   [[3, 4], [2, 5], [1, 6], [0, 7]].forEach(pr => pr.forEach(c => order.push(mk('pawn', c, 'pawn', nm(prow, c), bay++))));
   [1, 6, 2, 5, 0, 7, 3, 4].forEach(c => order.push(mk('seat', c, SEAT_CLASS[c], nm(back, c), bay++)));
   let t = 1.2;
-  order.forEach((m, i) => { m.start = t; t += m.kind === 'pawn' ? (i % 2 ? 0.9 : 0) : m.cls === 'king' ? 0 : 1.5; if (m.cls === 'queen') t += 0.5; });
-  MUSTER.ships = order; MUSTER.on = true; MUSTER.done = false; MUSTER.sky = true; MUSTER.t = 0; MUSTER.last = performance.now(); MUSTER.span = t + 8.5;
-  MUSTER.cap = ['Ingram Manor', 'the fleet launches from its bays', '']; MUSTER.capN++; MUSTER.pawnCap = false; MUSTER.cam = null;
+  order.forEach((m, i) => { m.start = t; t += m.kind === 'pawn' ? (i % 2 ? 1.1 : 0) : 3.8; });   // the craft a few seconds apart, so the camera can ride with each
+  MUSTER.ships = order; MUSTER.on = true; MUSTER.done = false; MUSTER.sky = true; MUSTER.t = 0; MUSTER.last = performance.now(); MUSTER.span = t + FLY;
+  MUSTER.camE = null; MUSTER.lead = null; MUSTER.droneShown = false; MUSTER.cap = ['Ingram Manor', 'the fleet launches from its bays', '']; MUSTER.capN++; MUSTER.pawnCap = false; MUSTER.cam = null;
   for (const f of fleet) if (f.side === side) f.holder.visible = false;
 }
 function skyMusterFrame(dt) {
@@ -5097,17 +5166,43 @@ function skyMusterFrame(dt) {
     if (T < m.start) { all = false; continue; }
     if (!m.cast) { m.cast = true;
       if (m.kind === 'pawn' && !MUSTER.pawnCap) { MUSTER.pawnCap = true; MUSTER.cap = ['The Drones', 'eight pawns rise, two by two', '']; MUSTER.capN++; }
-      if (m.kind !== 'pawn') { MUSTER.cap = [m.name || CLASS_TITLE[m.cls], CLASS_TITLE[m.cls] + ' · ' + SHIP_KIND[m.cls], /^the\s/i.test(m.name || '') ? '' : 'the']; MUSTER.capN++;
-        if (AUD.ctx) audioShot('bell', 0.22, 1.2, 0, 0); }
+      // (each craft is named when the camera picks her up, below)
     }
-    const u = Math.min(1, (T - m.start) / 7.5), k = u * u * (3 - 2 * u);
+    const u = Math.min(1, (T - m.start) / FLY), k = u * u * (3 - 2 * u);
     m.holder.position.copy(m.path.getPointAt(k));
-    m.ship.rotation.z = m.drone ? 0 : -0.18 * Math.sin(Math.PI * k);            // bows up as she climbs, level as she arrives
+    if (!m.drone) {   // she points where she flies, banks into the turns, and settles to her station's heading as she arrives
+      const tg = m.path.getTangentAt(Math.min(0.999, Math.max(0.001, k))), want = Math.atan2(tg.z, -tg.x);   // bow is -X
+      let d = want - m.yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
+      const prev = m.yaw; m.yaw += d * Math.min(1, dt * 3);
+      const settle = THREE.MathUtils.smoothstep(k, 0.82, 1), dy = Math.atan2(Math.sin(m.home - m.yaw), Math.cos(m.home - m.yaw));
+      m.holder.rotation.y = m.yaw + dy * settle;
+      const turn = dt > 0 ? (m.yaw - prev) / dt : 0; m.bank = (m.bank || 0) + (THREE.MathUtils.clamp(-turn * 0.9, -0.5, 0.5) - (m.bank || 0)) * Math.min(1, dt * 4);
+      m.ship.rotation.x = m.bank * (1 - settle);
+      m.ship.rotation.z = -Math.min(0.35, Math.max(0, tg.y) * 0.9) * (1 - settle);              // bows up as she climbs, level as she arrives
+    }
     m.s = m.len = 1; if (u < 1) { all = false; m.s = 0; }
     if (m.cls === 'king') king = { m, u };
   }
   // the camera: beside the dirigible's flight deck, climbing with the fleet to White's side of the board
-  MUSTER.cam = { world: true, eye: [-1500 + 700 * e, DIRIGIBLE_Y + 230 + (310 - DIRIGIBLE_Y - 230) * e, 980 + 420 * e], tgt: [-120 * (1 - e), (DIRIGIBLE_Y + 180) * (1 - e), 260 * e] };
+  // the camera flies with them: it rides off the quarter of the craft just launched (the drones as a pair), from her bay
+  // to the board; when the king is under way it hangs back to watch the last of them settle into the wedge
+  { let lead = null; for (const m of MUSTER.ships) if (m.cast && (T - m.start) < FLY * 0.8 && (!m.drone || !MUSTER.droneShown || m === MUSTER.lead)) { lead = m; break; }   // the first still well out: it is followed nearly to the board
+    if (lead && lead !== MUSTER.lead) { MUSTER.lead = lead;
+      if (lead.drone) MUSTER.droneShown = true;   // one pair of drones is enough
+      else { MUSTER.cap = [lead.name || CLASS_TITLE[lead.cls], CLASS_TITLE[lead.cls] + ' · Moon Racer', /^the\s/i.test(lead.name || '') ? '' : 'the']; MUSTER.capN++; if (AUD.ctx) audioShot('bell', 0.22, 1.2, 0, 0); } }
+    const kingGone = king && king.u > 0.8;
+    let eye, tgt;
+    if (lead && !kingGone) {
+      const u = Math.min(1, (T - lead.start) / FLY), k = u * u * (3 - 2 * u), P0 = lead.path.getPointAt(k), tg = lead.path.getTangentAt(Math.min(0.999, Math.max(0.001, k)));
+      const fl = new THREE.Vector3(tg.x, 0, tg.z); if (fl.lengthSq() < 0.04) fl.set(-Math.cos(DIR_YAW), 0, Math.sin(DIR_YAW)); fl.normalize();   // level heading (her bow, while still lifting)
+      const side = new THREE.Vector3(-fl.z, 0, fl.x), near = lead.drone ? 120 : 150, lift = 1 - THREE.MathUtils.smoothstep(k, 0.05, 0.3);
+      eye = P0.clone().addScaledVector(fl, -near * 1.6).addScaledVector(side, near * (1 + lift)).add(new THREE.Vector3(0, near * 0.45 + 260 * lift, 0));   // above her deck while she is in the bay
+      tgt = P0.clone().addScaledVector(fl, near * 0.8);
+    } else { eye = new THREE.Vector3(900, 260, 2100); tgt = new THREE.Vector3(0, 20, 450); }
+    if (!MUSTER.camE) { MUSTER.camE = eye.clone(); MUSTER.camT = tgt.clone(); }
+    const a = Math.min(1, dt * (lead && !kingGone ? 2.2 : 0.9));
+    MUSTER.camE.lerp(eye, a); MUSTER.camT.lerp(tgt, a);
+    MUSTER.cam = { world: true, eye: MUSTER.camE.toArray(), tgt: MUSTER.camT.toArray() }; }
   if (!MUSTER.done && king && king.u >= 1) MUSTER.done = true;
   if (all) { DIR.away = true; musterEnd(); }
 }
@@ -5844,6 +5939,7 @@ window.__yardEmbed = {
   musterEnd() { musterEnd(); },
   launch(kind) { launch(kind || 'f9', 'test'); },
   get RK() { return RK; },   // (testing)
+  volley() { volley(); },   // (console: __yardEmbed.volley())
   get dirigible() { return DIRIGIBLE ? [DIRIGIBLE.position.toArray().map(Math.round), DIR.away, Math.round(DIR.s), Math.round(performance.now() - DIR.t0)] : null; },   // (testing)   // (console: __yardEmbed.launch('fh'))
   get rockets() { return RK.list.map(r => ({ kind: r.kind, t: Math.round(r.t), pad: r.pad, flame: r.flame.position.toArray().map(Math.round), size: Math.round(r.flame.scale.x), vis: r.flame.visible, puffs: r.puffs.length, cam: camera.position.toArray().map(Math.round) })); },
   get musterState() { return { on: MUSTER.on, done: MUSTER.done, cap: MUSTER.cap, capN: MUSTER.capN, cam: MUSTER.cam }; },
