@@ -250,6 +250,13 @@ const skyMat = new THREE.ShaderMaterial({
       vec3 cc = mix(vec3(0.5, 0.54, 0.62), vec3(1.0), top) * mix(vec3(1.0), sunCol * 1.4 + 0.25, 0.5);
       cc *= 0.03 + 0.97 * groundLight;
       g = mix(g, cc, cov * 0.9);
+      /* THE THEATER BOARD (Moon Racer's Cape ring is flown over it): 8 × 8 squares of 37 km laid over the ring, its
+         north-west corner 66 km west and 38 km north of the board; its lines in gold, its edge brightest */
+      vec2 tc = (hit - vec2(-66.0, -38.0)) / 37.0, fw = fwidth(tc), gm = abs(fract(tc - 0.5) - 0.5) / max(fw, 1e-6);
+      float inside = step(0.0, tc.x) * step(tc.x, 8.0) * step(0.0, tc.y) * step(tc.y, 8.0);
+      float major = (1.0 - min(min(gm.x, gm.y) / 1.4, 1.0)) * inside;
+      float edge = 1.0 - min(min(min(abs(tc.x), abs(tc.x - 8.0)) / max(fw.x, 1e-6), min(abs(tc.y), abs(tc.y - 8.0)) / max(fw.y, 1e-6)) / 2.5, 1.0);
+      g = mix(g, vec3(1.0, 0.8, 0.4) * (0.25 + 0.75 * groundLight), max(major * 0.55, edge * 0.8) * (1.0 - smoothstep(0.3, 1.0, fw.x * 6.0)));
       float L = length(hit);
       g = mix(g, horizon * (0.25 + 0.75 * groundLight) + vec3(0.0, 0.01, 0.03), (1.0 - exp(-L / 170.0)) * 0.9);   // haze: thin straight down, thick toward the far horizon
       return imgOn > 0.5 ? g : horizon;
