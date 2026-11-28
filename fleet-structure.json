@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-11-28T08:06:17.639Z",
+    "generated": "2026-11-28T19:02:44.288Z",
     "scanner": "tools/scan.js",
     "root": "/home/runner/work/Amenti.live/Amenti.live",
     "note": "OBSERVED. Nothing here was typed by a human. If it disagrees with a document, THE DOCUMENT IS WRONG."
@@ -1608,8 +1608,8 @@
     },
     {
       "file": "fleet-manifest.js",
-      "bytes": 55780,
-      "sha256": "2b95fb29f000933f",
+      "bytes": 55754,
+      "sha256": "72f860dc0030f481",
       "type": "js",
       "declares": [
         "FLEET_MANIFEST"
@@ -1618,25 +1618,25 @@
       "calls": [
         {
           "global": "Amenti.chat",
-          "line": 1332,
+          "line": 1331,
           "when": "toplevel",
           "own": false
         },
         {
           "global": "Amenti.listen",
-          "line": 1333,
+          "line": 1332,
           "when": "toplevel",
           "own": false
         },
         {
           "global": "Amenti.voice",
-          "line": 1334,
+          "line": 1333,
           "when": "toplevel",
           "own": false
         },
         {
           "global": "Amenti.doctrine",
-          "line": 1335,
+          "line": 1334,
           "when": "toplevel",
           "own": false
         }
@@ -1696,7 +1696,7 @@
     {
       "file": "game01.html",
       "bytes": 1632381,
-      "sha256": "5282cc2c1d3c071b",
+      "sha256": "83d2a7ddc0ecc802",
       "type": "html",
       "declares": [
         "AppNames",
