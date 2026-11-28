@@ -2984,6 +2984,43 @@ function racerMats(side) {
   }
   return { ...RACER.mats, ...RACER.side[side] };
 }
+/* a gull's wing, one side (zS = +1 starboard, -1 port), in the craft's own units: root at the deck edge, the inner panel
+   rising to the elbow, the outer panel falling and sweeping back to a pointed tip. One surface, seen from both sides;
+   uv runs root (u 0) to tip (u 1) and leading (v 1) to trailing edge (v 0), mirrored to port so the mark reads true from above */
+function gullWing(L, W, H, zS) {
+  const y0 = H * 0.95, z0 = W * 0.42;
+  const LE = [[-L * 0.18, y0, z0], [-L * 0.06, y0 + L * 0.17, z0 + L * 0.42], [L * 0.13, y0 + L * 0.10, z0 + L * 0.78], [L * 0.50, y0 + L * 0.02, z0 + L * 1.10]];   // leading edge: root, elbow, outer, tip
+  const TE = [[L * 0.27, y0, z0], [L * 0.21, y0 + L * 0.15, z0 + L * 0.42], [L * 0.35, y0 + L * 0.08, z0 + L * 0.78], [L * 0.53, y0 + L * 0.02, z0 + L * 1.09]];   // trailing edge
+  const US = [0, 0.38, 0.7, 1], pos = [], uv = [], idx = [];
+  for (let k = 0; k < 4; k++) for (const [E, v] of [[LE, 1], [TE, 0]]) { pos.push(E[k][0], E[k][1], E[k][2] * zS); uv.push(US[k], v); }
+  for (let k = 0; k < 3; k++) { const a = k * 2, b = a + 1, c = a + 2, d = a + 3; idx.push(...(zS > 0 ? [a, b, c, c, b, d] : [a, c, b, c, d, b])); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx); g.computeVertexNormals(); return g;
+}
+function racerWing(cls, side, emblem) {   // the wing's membrane: dark, ribbed in gold, the piece's mark at the elbow
+  const W = 512, H = 256, dark = side === 'b';
+  const cloth = document.createElement('canvas'); cloth.width = W; cloth.height = H;
+  const glow = document.createElement('canvas'); glow.width = W; glow.height = H;
+  const x = cloth.getContext('2d'), e = glow.getContext('2d');
+  e.fillStyle = '#000'; e.fillRect(0, 0, W, H);
+  const g = x.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, dark ? '#3a2c24' : '#e9e6dc'); g.addColorStop(1, dark ? '#211a18' : '#bdb8aa'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  const gold = ctx => { const gr = ctx.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#8a6a1e'); gr.addColorStop(0.45, '#fff3c4'); gr.addColorStop(1, '#9a7722'); return gr; };
+  for (const ctx of [x, e]) {
+    ctx.strokeStyle = gold(ctx); ctx.lineWidth = 4;
+    for (let k = 3; k < 9; k++) { ctx.beginPath(); ctx.moveTo(W * 0.36, H * 0.3); ctx.lineTo(k * W / 8, H - 6); ctx.stroke(); }   // the feathers' ribs, fanning from the elbow
+    ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(0, 6); ctx.lineTo(W, 6); ctx.stroke();                          // the leading spar
+    const glyph = emblem || PLATE_GLYPH[cls] || '';
+    if (glyph) { ctx.save(); ctx.translate(W * 0.2, H * 0.55); ctx.rotate(-Math.PI / 2);
+      ctx.font = '190px "Apple Symbols", "Segoe UI Symbol", "DejaVu Sans", Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      if (ctx === x) { ctx.fillStyle = dark ? 'rgba(0,0,0,.55)' : 'rgba(70,50,14,.5)'; ctx.fillText(glyph + '︎', 3, 3); }
+      ctx.fillStyle = gold(ctx); ctx.fillText(glyph + '︎', 0, 0); ctx.restore(); }
+  }
+  const map = new THREE.CanvasTexture(cloth); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4;
+  const emissive = new THREE.CanvasTexture(glow); emissive.colorSpace = THREE.SRGBColorSpace;
+  return { map, emissive };
+}
 function buildRacer(cls, side, name, emblem) {
   const M = racerMats(side), ship = new THREE.Group(), neonHue = RACER_NEON[side];
   const sailW = 5, sailH = sailW * 1.5, HULL_L = sailW * 2, HULL_W = sailW * 0.8, HULL_H = sailH * 0.32;
@@ -3027,17 +3064,16 @@ function buildRacer(cls, side, name, emblem) {
   const gild = new THREE.MeshStandardMaterial({ map: racerGild(1 + Math.floor(Math.random() * 99999)), transparent: true, roughness: 0.34, metalness: 0.65, emissive: 0x3a2c08, emissiveIntensity: 0.28, side: THREE.DoubleSide });
   for (const zS of [-1, 1]) { const p = add(new THREE.PlaneGeometry(HULL_L * 0.9, HULL_H * 0.66), gild, 0, HULL_H * 0.58, zS * (HULL_W / 2 + 0.04)); p.rotation.y = zS > 0 ? 0 : Math.PI; }
   { const t = add(new THREE.PlaneGeometry(HULL_W * 0.86, HULL_H * 0.6), gild, HULL_L / 2 + 0.04, HULL_H * 0.58, 0); t.rotation.y = Math.PI / 2; }
-  // mast, cap, yard and the banner sail
-  const mastH = sailH * 1.6, mastR = sailW * 0.04, mastX = sailW * 0.06, deckTop = HULL_H * 1.1;
-  add(new THREE.CylinderGeometry(mastR * 0.85, mastR, mastH, 12), M.mast, mastX, deckTop + mastH / 2, 0);
+  // in the air the broad sail gives way to wings: a gull's, bent at the elbow, swept back to pointed tips. The piece's
+  // mark is worked into each wing in gold thread, so from above (the board's own view) she is still known by it.
+  // What is left of the rig is a short mast with its cap and pennant, carrying the king's and queen's glory.
+  const mastH = sailH * 0.85, mastR = sailW * 0.04, mastX = sailW * 0.06, deckTop = HULL_H * 1.1;
+  add(new THREE.CylinderGeometry(mastR * 0.7, mastR, mastH, 12), M.mast, mastX, deckTop + mastH / 2, 0);
   add(new THREE.SphereGeometry(mastR * 1.4, 8, 6), M.gold, mastX, deckTop + mastH, 0);
-  const sailX = mastX - sailW * 0.2, yardY = deckTop + mastH - sailH * 0.1;
-  add(new THREE.CylinderGeometry(mastR * 0.85, mastR * 0.85, sailW * 1.25, 8), M.mast, sailX, yardY, 0).rotation.x = Math.PI / 2;
-  for (const zS of [-1, 1]) add(new THREE.SphereGeometry(mastR * 1.1, 8, 6), M.gold, sailX, yardY, zS * sailW * 0.625);
-  const clothW = sailW * 1.15, clothH = sailH * 1.125, ST = racerSail(cls, side, name, emblem);
-  const sailMat = new THREE.MeshStandardMaterial({ map: ST.map, emissiveMap: ST.emissive, color: 0xffffff, roughness: 0.82, metalness: 0, emissive: 0xffe8a8, emissiveIntensity: 0.85, side: THREE.DoubleSide });
-  const cloth = add(new THREE.PlaneGeometry(clothW, clothH, 1, 1), sailMat, sailX, yardY - clothH / 2, 0); cloth.rotation.y = -Math.PI / 2;
-  add(new THREE.PlaneGeometry(sailW * 0.42, sailW * 0.1), new THREE.MeshStandardMaterial({ color: 0xc4202c, side: THREE.DoubleSide, roughness: 0.9 }), mastX, deckTop + mastH - sailW * 0.1, sailW * 0.2).rotation.y = -Math.PI / 2;
+  add(new THREE.PlaneGeometry(sailW * 0.42, sailW * 0.1), new THREE.MeshStandardMaterial({ color: 0xc4202c, side: THREE.DoubleSide, roughness: 0.9 }), mastX + sailW * 0.21, deckTop + mastH - sailW * 0.1, 0).rotation.y = 0;
+  const WT = racerWing(cls, side, emblem), wingMat = new THREE.MeshStandardMaterial({ map: WT.map, emissiveMap: WT.emissive, emissive: 0xffe8a8, emissiveIntensity: 0.9,
+    color: 0xffffff, roughness: 0.6, metalness: 0.15, side: THREE.DoubleSide });
+  for (const zS of [-1, 1]) { const w = new THREE.Mesh(gullWing(HULL_L, HULL_W, HULL_H, zS), wingMat); ship.add(w); big.push(w); }
   // the machinery: an intake in the bow, two exhausts at the stern, the plasma behind them
   const inR = HULL_W * 0.2;
   add(new THREE.CylinderGeometry(inR, inR * 0.82, HULL_L * 0.13, 18, 1, true), M.nozzle, bowX - HULL_L * 0.055, HULL_H * 0.66, 0).rotation.z = Math.PI / 2;
@@ -3075,7 +3111,7 @@ function buildRacer(cls, side, name, emblem) {
   lamp(0xff2b2b, 0, HULL_H * 0.72, -HULL_W * 0.5, 0.9, 0.85); lamp(0x2bff6a, 0, HULL_H * 0.72, HULL_W * 0.5, 0.9, 0.85); lamp(0xffffff, HULL_L * 0.5, HULL_H * 0.78, 0, 0.75, 0.85);
   const thrusters = [-0.26, 0.02, 0.3].map(dx => lamp(neonHue, dx * HULL_L, -HULL_H * 0.42, 0, HULL_W * 0.85, 0.8));
   ship.userData.racer = { thrusters, phase: Math.random() * 7 };
-  ship.userData.sails = [cloth]; ship.userData.L = HULL_L; ship.userData.HB = HULL_W / 2;
+  ship.userData.sails = []; ship.userData.L = HULL_L; ship.userData.HB = HULL_W / 2;
   ship.userData.top = [mastX, deckTop + mastH];
   return ship;
 }

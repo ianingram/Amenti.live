@@ -7850,6 +7850,18 @@ scenarioMenuBtn.textContent = '\u2694 Scenarios';
 scenarioMenuBtn.style.fontWeight = 'bold';
 scenarioMenuBtn.addEventListener('click', (e) => { e.stopPropagation(); if (typeof _openScenarioPicker === 'function') _openScenarioPicker(); });
 menuHeader.appendChild(scenarioMenuBtn);
+// V18: race from the board — Moon Racer's Cape ring, from the selected ship (or your king), against the other side's pieces
+const raceMenuSep = document.createElement('span');
+raceMenuSep.textContent = '/';
+raceMenuSep.style.cssText = 'opacity: 0.5; padding: 0 2px; display: none;';
+menuHeader.appendChild(raceMenuSep);
+const raceMenuBtn = document.createElement('button');
+raceMenuBtn.className = 'hud-btn';
+raceMenuBtn.textContent = '\u2690 Race';
+raceMenuBtn.title = 'Race the Cape ring in Moon Racer, from the selected ship — just for fun; the chess waits';
+raceMenuBtn.style.cssText = 'font-weight: bold; display: none;';
+raceMenuBtn.addEventListener('click', (e) => { e.stopPropagation(); if (typeof _mrOpen === 'function') _mrOpen(); });
+menuHeader.appendChild(raceMenuBtn);
 
 const menuSep4 = document.createElement('span');
 menuSep4.textContent = '/';
@@ -23998,6 +24010,62 @@ function _v15Names() {               // each ship's captain: the figure who hold
         n[r].push(fig && fig.fullName ? fig.fullName : null); } }
     return n;
 }
+// ==== V18 · MOON RACER: race from the board =====================================================================
+// From the sky board (V18) any ship can race Moon Racer's Cape ring: 790 km round the Cape, Lake Okeechobee and Grand
+// Bahama, and home to land on her own square. Only for fun: nothing in the game of chess changes. The race opens over
+// the page in a frame (moon-racer/cape.html); you fly the selected ship (a pawn, or nothing selected: your king), your
+// rivals are the other side's pieces still on the board, by name. game01 rests while you fly, and the stage says when
+// you are back.
+const _mr = { open: false, el: null, last: null };
+const _MR_URL = 'https://ianingram.github.io/moon-racer/cape.html';
+function _mrSide() {
+    if (typeof Net !== 'undefined' && Net.isOnline && Net.isOnline()) return Net.myColor;
+    if (typeof aiEnabled !== 'undefined' && aiEnabled) return 'w';
+    return (ChessRules.getChessTurn && ChessRules.getChessTurn()) || 'w';
+}
+function _mrOpen() {
+    if (_mr.open || gameMode !== 'chess') return;
+    { const E = typeof _v15Api === 'function' && _v15Api(); if (E && E.musterState && E.musterState.on) return; }   // (not during the launch: it is a film)
+    const b = getBoardState(), names = _v15Names(), pc = (r, c) => b[r] && b[r][c];
+    let me = null;
+    const sel = selectedPiece && selectedPiece.userData && selectedPiece.userData.id;
+    if (sel) { const c = files.indexOf(sel[0]), r = ranks.indexOf(sel[1]), q = c >= 0 && r >= 0 && pc(r, c);
+        if (q && q.type !== 'p') me = { r, c, q }; }
+    if (!me) { const side = _mrSide(); for (let r = 0; r < 8 && !me; r++) for (let c = 0; c < 8; c++) { const q = pc(r, c); if (q && q.type === 'k' && q.color === side) { me = { r, c, q }; break; } } }
+    if (!me) return;
+    const rivals = [];
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { const q = pc(r, c);
+        if (q && q.type !== 'p' && q.color !== me.q.color) rivals.push({ n: names[r][c] || ({ k: 'King', q: 'Queen', r: 'Rook', b: 'Bishop', n: 'Knight' })[q.type], p: q.type, s: q.color, f: c, r }); }
+    const order = { q: 0, r: 1, b: 2, n: 3, k: 4 };
+    rivals.sort((a, b) => order[a.p] - order[b.p]);
+    const mine = { n: names[me.r][me.c] || 'X', p: me.q.type, s: me.q.color, f: me.c, r: me.r };
+    const url = _MR_URL + '?from=amenti&me=' + encodeURIComponent(JSON.stringify(mine)) + '&rivals=' + encodeURIComponent(JSON.stringify(rivals.slice(0, 8)));
+    const el = document.createElement('div');
+    el.style.cssText = 'position:fixed;inset:0;z-index:2147483646;background:#05070d';
+    const f = document.createElement('iframe');
+    f.src = url; f.title = 'Moon Racer — the Cape ring'; f.allow = 'autoplay; fullscreen';
+    f.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0';
+    f.addEventListener('load', () => { try { f.focus(); } catch (e) {} });
+    el.appendChild(f); document.documentElement.appendChild(el);   // (beside the fleet frame and the board, which live there in V15–V18, so it covers both)
+    _mr.el = el; _mr.open = true;
+    console.log('[game01] Moon Racer: ' + mine.n + ' races ' + rivals.length + ' (' + rivals.map(r => r.n).join(', ') + ')');
+}
+function _mrClose() {
+    if (!_mr.el) return;
+    _mr.el.remove(); _mr.el = null; _mr.open = false;
+    try { renderer.domElement.focus && renderer.domElement.focus(); } catch (e) {}
+    const r = _mr.last;
+    if (r && typeof _v15Caption === 'function') { const n = r.place, o = n + (['th', 'st', 'nd', 'rd'][(n % 100 > 10 && n % 100 < 14) ? 0 : Math.min(n % 10, 4) % 4] || 'th');
+        _v15Caption([r.me, 'the Cape ring \u00b7 ' + o + ' of ' + r.of, ''], true); }
+    _mr.last = null;
+}
+window.addEventListener('message', (e) => {
+    const d = e.data; if (!d || !d.moonracer || !_mr.open) return;
+    if (!/^https:\/\/ianingram\.github\.io$/.test(e.origin) && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(e.origin)) return;
+    if (d.moonracer === 'finish' && d.result) { _mr.last = d.result;
+        try { const log = JSON.parse(localStorage.getItem('amenti.moonracer.log') || '[]'); log.push(Object.assign({ at: Date.now() }, d.result)); localStorage.setItem('amenti.moonracer.log', JSON.stringify(log.slice(-50))); } catch (err) {} }
+    if (d.moonracer === 'back') { if (d.result) _mr.last = d.result; _mrClose(); }
+});
 // The back-row pieces taken so far (game01's rule: a captured piece goes to her captor's yard, in her own colour;
 // at Whitby the yard is the captor's colonnade roof). A piece is taken when no square still holds her home square.
 function _v15Taken() {
@@ -24054,7 +24122,7 @@ function v15Enter() {
     }
     if (!_v15.frame) {
         const f = document.createElement('iframe');
-        f.src = 'v15/fleet.html?embed=1' + (_V15_STYLE[currentViewId] ? '&style=' + _V15_STYLE[currentViewId] : '') + '&v=58'; _v15.style = currentViewId;
+        f.src = 'v15/fleet.html?embed=1' + (_V15_STYLE[currentViewId] ? '&style=' + _V15_STYLE[currentViewId] : '') + '&v=59'; _v15.style = currentViewId;
         f.title = 'Treasure fleet'; f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
         Object.assign(f.style, { position: 'fixed', left: '0', top: '0', width: '100vw', height: '100vh', border: '0', zIndex: '0', pointerEvents: 'none', display: 'block', background: '#0d1b24' });
         document.body.insertBefore(f, document.body.firstChild);
@@ -33223,6 +33291,9 @@ function animate() {
         const dt = now - lastFrameTime;
         lastFrameTime = now;
 
+        // V18: the race button shows on the sky board; while a race is flown, game01 (and the fleet with it) rests
+        { const on = currentViewId === 18 && gameMode === 'chess'; if ((raceMenuBtn.style.display !== 'none') !== on) { raceMenuBtn.style.display = raceMenuSep.style.display = on ? '' : 'none'; } }
+        if (_mr.open) return;
         // V15: the fleet page draws the scene, so game01's own sky, planets and scenery rest while it does.
         const _v15Quiet = _isFleetView(currentViewId) && _v15.live;
         updateRotation(now, dt);
