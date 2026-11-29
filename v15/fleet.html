@@ -6285,6 +6285,7 @@ function stepHeadland(dt) {                  // called each frame: the beam turn
 }
 const EMB = { pending: 0, gen: 0, q: Promise.resolve(), selSig: '', view: 'sea', board: null };
 function embSync(board, names, taken, homes) {   // set the fleet to game01's board, keeping any ship that already fits her square
+  if (!embSync.probed) { embSync.probed = true; setTimeout(() => skyProbe('3 s after the game was set'), 3000); }
   EMB.gen++; EMB.q = Promise.resolve(); EMB.pending = 0;
   sailing.clear(); game.busy = false;
   const have = shipFromBoard(), keep = new Set(), fresh = isStart(board);
@@ -6417,7 +6418,25 @@ function embPick(nx, ny, turn, sel, targets) {   // which square a click at (nx,
   const means = s => { if (!s) return false; const q = rc(s), f = A[q.r][q.c]; return (f && f.side === turn) || (sel && targets.includes(s)); };
   return means(waterSq) ? waterSq : (shipSq || waterSq);
 }
-window.__fleetSky = () => [skyMat.uniforms.panoOn.value, PANO.want, PANO.shown, lookName, postBroken, sky.visible, camera.far];   // (console: __fleetSky())
+/* ---- the sky probe (29 Nov): Safari showed a flat sky where the dome should be. It says whether the sky's shader built,
+   what the GPU said if it did not, and the state of the painting; it logs itself a few seconds after loading and again
+   when a game is set up, and answers __fleetSky() in the console (with this frame chosen). */
+const SHADER_ERRS = [];
+try { renderer.debug.onShaderError = (gl, program, vs, fs) => {
+  const e = { prog: gl.getProgramInfoLog(program), vs: gl.getShaderInfoLog(vs), fs: gl.getShaderInfoLog(fs) };
+  SHADER_ERRS.push(e); console.log('[fleet] SHADER ERROR', JSON.stringify(e).slice(0, 1500));
+}; } catch (e) {}
+function skyProbe(why) {
+  let prog = null; try { prog = renderer.properties.get(skyMat).currentProgram || null; } catch (e) {}
+  const d = prog && prog.diagnostics, c = renderer.capabilities, cam = camera.position;
+  const r = { why, built: !!prog, runnable: d ? d.runnable : !!prog, gpuSaid: d ? [d.programLog, d.vertexShader && d.vertexShader.log, d.fragmentShader && d.fragmentShader.log].join(' | ').slice(0, 900) : '',
+    errors: SHADER_ERRS.length, panoOn: skyMat.uniforms.panoOn.value, want: PANO.want, shown: PANO.shown, look: lookName, postBroken,
+    skyVisible: sky.visible, skyInScene: !!sky.parent, skyToCam: +sky.position.distanceTo(cam).toFixed(1), camFar: camera.far, camNear: camera.near,
+    webgl2: c.isWebGL2, fragUniforms: c.maxFragmentUniforms, textures: c.maxTextures, precision: c.precision, view: EMB.view, slip: slip.visible, sk: SK };
+  console.log('[fleet] sky probe ' + JSON.stringify(r)); return r;
+}
+window.__fleetSky = () => skyProbe('asked');   // (console: __fleetSky())
+setTimeout(() => skyProbe('4 s after loading'), 4000);
 window.__yardEmbed = {
   ready: true,
   tile: TILE, slipAt: [WHITBY_X, 0, 0],
