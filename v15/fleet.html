@@ -4401,7 +4401,12 @@ function softBand(img) {
 }
 function loadSky(name, done, fail) {
   if (skyTex[name]) return done(skyTex[name]);
-  new THREE.TextureLoader().load(SKIES[name].url, t => {
+  new THREE.TextureLoader().load(SKIES[name].url, t0 => {
+    // (29 Nov) Safari on the 2014 iMac drew the 8000-wide Whitby paintings as blank (Cobh and Athens, under 4000, were
+    // fine): anything wider than 4096 is drawn down to 4096 first, still more than the other paintings have
+    let t = t0; const W = t0.image.width, H = t0.image.height;
+    if (W > 4096) { const c = document.createElement('canvas'); c.width = 4096; c.height = Math.round(H * 4096 / W); c.getContext('2d').drawImage(t0.image, 0, 0, c.width, c.height);
+      t = new THREE.CanvasTexture(c); console.log('[fleet] sky: ' + name + ' drawn down from ' + W + ' to 4096 wide'); }
     t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping;
     t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.userData.soft = softBand(t.image); skyTex[name] = t; done(t);
   }, undefined, () => { if (fail) return fail(); const el = document.getElementById('err'); el.style.display = 'block'; el.textContent = 'The painted sky ' + SKIES[name].url + ' did not load, so the drawn sky stays.'; });
@@ -4425,8 +4430,10 @@ const SURF = {
   'friedrich-w': { patch: true, hz: 0.055, col: [0.78, 0.81, 0.84], spots: [[0.7225, 0.0030, 7, 0], [0.7825, 0.0022, 9, 0.37], [0.920, 0.0032, 6, 0.61], [0.748, 0.0020, 8, 0.18]] },
   'parrish-w':   { patch: false, hz: 0.05, col: [0.96, 0.96, 0.94], spots: [[0.722, 0.0026, 8, 0.1], [0.742, 0.0022, 10, 0.55], [0.8725, 0.0028, 7, 0.3], [0.883, 0.0020, 9, 0.8]] }
 };
+const NOPAINT = (() => { try { return /[?&]nopaint=1/.test(location.search) || /[?&]nopaint=1/.test(parent.location.search); } catch (e) { return false; } })();
 const PANO = { gain: 0.7, want: null, shown: null, files: { 'parrish-w': 'whitby-day', 'friedrich-w': 'whitby-night' } };
 function embPano(name) {
+  if (NOPAINT) return;   // (&nopaint=1: the live sky only, for testing)
   // (29 Nov) the painting is asked for on every sky step; if something has taken it down since (a look change after the
   // opening sets the drawn sky), it goes back up, rather than waiting for the clock to choose a different painting
   if (PANO.want === name && (PANO.loading || skyMat.uniforms.panoOn.value > 0.5)) return;
@@ -6432,7 +6439,7 @@ function skyProbe(why) {
   const r = { why, built: !!prog, runnable: d ? d.runnable : !!prog, gpuSaid: d ? [d.programLog, d.vertexShader && d.vertexShader.log, d.fragmentShader && d.fragmentShader.log].join(' | ').slice(0, 900) : '',
     errors: SHADER_ERRS.length, panoOn: skyMat.uniforms.panoOn.value, want: PANO.want, shown: PANO.shown, look: lookName, postBroken,
     skyVisible: sky.visible, skyInScene: !!sky.parent, skyToCam: +sky.position.distanceTo(cam).toFixed(1), camFar: camera.far, camNear: camera.near,
-    webgl2: c.isWebGL2, fragUniforms: c.maxFragmentUniforms, textures: c.maxTextures, precision: c.precision, view: EMB.view, slip: slip.visible, sk: SK };
+    webgl2: c.isWebGL2, fragUniforms: c.maxFragmentUniforms, textures: c.maxTextures, maxTexSize: c.maxTextureSize, paintingW: (skyMat.uniforms.pano.value && skyMat.uniforms.pano.value.image) ? skyMat.uniforms.pano.value.image.width : 0, precision: c.precision, view: EMB.view, slip: slip.visible, sk: SK };
   console.log('[fleet] sky probe ' + JSON.stringify(r)); return r;
 }
 window.__fleetSky = () => skyProbe('asked');   // (console: __fleetSky())
