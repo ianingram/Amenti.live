@@ -4427,10 +4427,16 @@ const SURF = {
 };
 const PANO = { gain: 0.7, want: null, shown: null, files: { 'parrish-w': 'whitby-day', 'friedrich-w': 'whitby-night' } };
 function embPano(name) {
-  if (PANO.want === name) return; PANO.want = name;
+  // (29 Nov) the painting is asked for on every sky step; if something has taken it down since (a look change after the
+  // opening sets the drawn sky), it goes back up, rather than waiting for the clock to choose a different painting
+  if (PANO.want === name && (PANO.loading || skyMat.uniforms.panoOn.value > 0.5)) return;
+  if (PANO.want === name) console.log('[fleet] sky: the painting ' + name + ' was taken down; putting it back');
+  PANO.want = name; PANO.loading = true;
   const S = SKIES[name]; S.url = S.media || 'https://amenti-media.ingram-ian.workers.dev/m/amenti-live/v15-' + PANO.files[name] + '.jpg';
   loadSky(name, t => {
+    PANO.loading = false;
     if (PANO.want !== name) return;
+    console.log('[fleet] sky: painting ' + name + ' up');
     const su = skyMat.uniforms;
     su.panoTop.value = waveU.panoTop.value = S.top || 1.396;
     beam = S.beam || null; su.beamOn.value = waveU.beamOn.value = beam ? 1 : 0;
@@ -4452,7 +4458,7 @@ function embPano(name) {
       if (SF) { su.surfPatch.value = SF.patch ? 1 : 0; su.surfHz.value = SF.hz; su.surfCol.value.set(...SF.col); SF.spots.forEach((v, i) => su.surfSpot.value[i].set(...v)); } }
     PANO.gain = su.panoGain.value;
     PANO.shown = name; panoQuiet();
-  }, () => { PANO.want = null; });                                  // not there yet: keep the drawn sky, try again later
+  }, () => { PANO.loading = false; PANO.want = null; console.log('[fleet] sky: painting ' + name + ' did not load; drawn sky for now'); });   // not there yet: keep the drawn sky, try again later
 }
 function panoQuiet() {                // while a painting is up, the drawn sky things stand down
   // At Whitby the painting stays up, but with its painted town taken out (the real one is there), and no painted beam.
@@ -4466,7 +4472,7 @@ function panoQuiet() {                // while a painting is up, the drawn sky t
 function setSky(which) {
   if (look.post) skyChoice = which;            // Real always shows its drawn sky; the painted looks remember the choice
   press(['yA', 'yB', 'yW', 'yD'], { A: 'yA', B: 'yB', W: 'yW', D: 'yD' }[which]);
-  const su = skyMat.uniforms, off = () => { su.panoOn.value = 0; waveU.panoOn.value = 0; activeSun = null; beam = null; su.beamOn.value = waveU.beamOn.value = 0; if (look.light) setLight(look.light); sizePost(); };
+  const su = skyMat.uniforms, off = () => { if (su.panoOn.value > 0.5) console.log('[fleet] sky: painting down (look ' + lookName + ')'); su.panoOn.value = 0; waveU.panoOn.value = 0; activeSun = null; beam = null; su.beamOn.value = waveU.beamOn.value = 0; if (look.light) setLight(look.light); sizePost(); };
   if (!look.post || which === 'D') return off();
   const name = lookName + '-' + which.toLowerCase(), S = SKIES[name], want = lookName, asked = skyChoice;
   loadSky(name, t => {
@@ -6411,6 +6417,7 @@ function embPick(nx, ny, turn, sel, targets) {   // which square a click at (nx,
   const means = s => { if (!s) return false; const q = rc(s), f = A[q.r][q.c]; return (f && f.side === turn) || (sel && targets.includes(s)); };
   return means(waterSq) ? waterSq : (shipSq || waterSq);
 }
+window.__fleetSky = () => [skyMat.uniforms.panoOn.value, PANO.want, PANO.shown, lookName, postBroken, sky.visible, camera.far];   // (console: __fleetSky())
 window.__yardEmbed = {
   ready: true,
   tile: TILE, slipAt: [WHITBY_X, 0, 0],
