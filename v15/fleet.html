@@ -3052,7 +3052,7 @@ function RoomEnvironment() {
      Knight the open-wheel Roadster: pods on double wishbones, a bubble canopy, a gold mane, Hornet twin tails
    All share the gold shoulder line, a dorsal and a tail fin, the full-width light bar and the intake grille. White
    flies pearl, Black flies Manor oak; the light is the side's colour. Bow to -Z, about 12.5 units long. */
-const buildCraft5 = (() => {
+const makeCraft5 = () => {   // (built on first use, so only V18 ever builds the craft or their studio light: the other views are untouched)
 const env = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
 /* ==== shapes */
 const cr = (p0, p1, p2, p3, t) => 0.5 * (2*p1 + (-p0+p2)*t + (2*p0-5*p1+4*p2-p3)*t*t + (-p0+3*p1-3*p2+p3)*t*t*t);
@@ -3463,11 +3463,12 @@ const build = function (cls, side, hue, lite) {
   return g;
 };
 build.actuate = actuate; build.sweep = sweepCraft; return build;
-})();
-const actuateCraft = buildCraft5.actuate, sweepCraft = buildCraft5.sweep;
+};
+let buildCraft5 = null;
 
 const FLEET_PIECE = { amenti: 'queen', gannlab: 'rook', chess: 'knight', x: 'king', amentilive: 'bishop' };
 function buildRacer5(cls, side, name, emblem, sweep, full) {
+  if (!buildCraft5) buildCraft5 = makeCraft5();
   const piece = FLEET_PIECE[side] || (['king', 'queen', 'rook', 'bishop', 'knight'].includes(cls) ? cls : 'queen');
   const c = buildCraft5(piece, side === 'b' ? 'b' : 'w', RACER_NEON[side] || 0x35e6ff, !full);   // the board's many craft in the light build
   buildCraft5.actuate(c, { roll: 0, pitch: 0, yaw: 0, flap: 0 }); buildCraft5.sweep(c, sweep || 0);
