@@ -8,8 +8,8 @@ window.FLEET_MANIFEST = {
     "mirror": "ianingram/Fleet-Documents",
     "domain": "amenti.ai",
     "law": "The truth lives in the ship. The documents are a reflection. You cannot correct a ship by painting the mirror.",
-    "merged": "2026-11-29T04:56:27.872Z",
-    "reading": "2026-11-29T04:56:27.782Z",
+    "merged": "2026-11-29T05:11:07.422Z",
+    "reading": "2026-11-29T05:11:07.324Z",
     "scanner": "tools/scan.js",
     "semantics": "2026.07",
     "note": "THE RECONCILIATION. Claims from fleet-semantics.js, reading from fleet-structure.json. NOTHING HERE WAS TYPED BY HAND. If a pane disagrees with this file, the pane is broken."
@@ -854,7 +854,7 @@ window.FLEET_MANIFEST = {
         "CONFIRMED"
       ],
       "bytes": 1637854,
-      "sha256": "5adb5ecc04da7308",
+      "sha256": "10f5b32dd190c6ec",
       "declares": [
         "AppNames",
         "__v15",
