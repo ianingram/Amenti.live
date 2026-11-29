@@ -375,7 +375,9 @@ const skyMat = new THREE.ShaderMaterial({
 });
 // In V15 nothing paints over the sky afterwards (no brush pass), and the page's canvas shows what is behind it
 // wherever alpha is 0: so the painted sky must be written opaque there, or Safari shows the frame's dark backing.
-if (EMBED) skyMat.fragmentShader = skyMat.fragmentShader.replace('gl_FragColor = vec4(pc, 0.0); return;', 'gl_FragColor = vec4(pc, 1.0); return;');
+// Every painted return, not just the first: .replace() alone changed only the first one, and since V18's ground added
+// a second (inside SKYGROUND, first in the text) the V15-V17 painted sky went back to alpha 0 = the dark backing.
+if (EMBED) skyMat.fragmentShader = skyMat.fragmentShader.split('gl_FragColor = vec4(pc, 0.0); return;').join('gl_FragColor = vec4(pc, 1.0); return;');
 const sky = new THREE.Mesh(new THREE.SphereGeometry(6000, 32, 16), skyMat); scene.add(sky);
 // V18's ground: a 900 km square centred on the board (28.50 N, 80.45 W, off Cape Canaveral), drawn once. Red is land
 // (Florida closed off along the map's north and west edges), green the lights of the towns and the pads, blue the shallows.
