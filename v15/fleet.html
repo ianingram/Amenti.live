@@ -6436,6 +6436,15 @@ function skyProbe(why) {
   console.log('[fleet] sky probe ' + JSON.stringify(r)); return r;
 }
 window.__fleetSky = () => skyProbe('asked');   // (console: __fleetSky())
+/* on screen too, when the game is opened with &probe=1 (so the report can be read without the Web Inspector) */
+const PROBE_ON = (() => { try { return /[?&]probe=1/.test(location.search) || /[?&]probe=1/.test(parent.location.search); } catch (e) { return false; } })();
+if (PROBE_ON) {
+  const box = document.createElement('div');
+  box.style.cssText = 'position:fixed;left:50%;top:40%;transform:translateX(-50%);z-index:99999;width:min(820px,90vw);background:rgba(0,0,0,.86);color:#9ff;font:13px/1.45 ui-monospace,Menlo,monospace;padding:10px 14px;border:1px solid #ffd070;white-space:pre-wrap;pointer-events:none';
+  document.body.appendChild(box);
+  const show = () => { const r = skyProbe('on screen'); box.textContent = 'FLEET SKY PROBE  ' + new Date().toLocaleTimeString() + '\n' + Object.entries(r).map(([k, v]) => k + ': ' + (typeof v === 'object' ? JSON.stringify(v) : v)).join('   '); };
+  setInterval(show, 3000); setTimeout(show, 1500);
+}
 setTimeout(() => skyProbe('4 s after loading'), 4000);
 window.__yardEmbed = {
   ready: true,
