@@ -1,30 +1,31 @@
 {
-  "at": "2026-11-28T20:09:00.954Z",
+  "at": "2026-11-29T07:31:54.756Z",
   "by": "probes/probe-ordnance.mjs",
   "hold": {
-    "count": 294,
+    "count": 296,
     "prefixes": {
-      "atlantica:": 132,
+      "atlantica:": 133,
       "dailyplanet:": 20,
-      "watch:": 136,
+      "watch:": 137,
       "week:": 6
     }
   },
-  "today": "2026-11-28",
-  "thisWeek": "2026-11-22",
+  "today": "2026-11-29",
+  "thisWeek": "2026-11-29",
   "note": "THE FIRING LOG. What the fleet has actually published, read from the Worker's own KV. A schedule that nobody checks is a promise nobody keeps.",
   "tubes": {
     "ATLANTICA": {
       "id": "ATLANTICA",
       "cadence": "daily",
       "status": "OK",
-      "fired": 119,
+      "fired": 120,
       "last": {
-        "date": "2026-11-27",
-        "figure": "david-hume"
+        "date": "2026-11-29",
+        "figure": "edward-gibbon"
       },
-      "lastAgeDays": 1,
+      "lastAgeDays": 0,
       "missedLast14": [
+        "2026-11-28",
         "2026-11-26",
         "2026-11-25",
         "2026-11-23",
@@ -32,10 +33,14 @@
         "2026-11-21",
         "2026-11-20",
         "2026-11-19",
-        "2026-11-18",
-        "2026-11-14"
+        "2026-11-18"
       ],
       "recent": [
+        {
+          "figure": "edward-gibbon",
+          "date": "2026-11-29",
+          "key": "atlantica:edward-gibbon:2026-11-29"
+        },
         {
           "figure": "david-hume",
           "date": "2026-11-27",
@@ -100,14 +105,9 @@
           "figure": "sun-tzu",
           "date": "2026-10-18",
           "key": "atlantica:sun-tzu:2026-10-18"
-        },
-        {
-          "figure": "franz-liszt",
-          "date": "2026-10-17",
-          "key": "atlantica:franz-liszt:2026-10-17"
         }
       ],
-      "note": "119 dispatch(es) in the hold · last 2026-11-27 (david-hume) · MISSED 9 of the last 14 days"
+      "note": "120 dispatch(es) in the hold · last 2026-11-29 (edward-gibbon) · MISSED 9 of the last 14 days"
     },
     "THE WEEK": {
       "id": "THE WEEK",
@@ -121,7 +121,7 @@
         "privacy": "COUNTS ONLY. The load is taken by HEAD + count=exact — the request returns a number and NO ROWS. No address can reach this file, and this file is PUBLIC. A tube reports its load and its rounds fired. It does not read the names off the shells."
       },
       "fired": 0,
-      "thisWeek": "2026-11-22",
+      "thisWeek": "2026-11-29",
       "assembled": false,
       "delivered": false,
       "schedule": {
@@ -132,14 +132,14 @@
       "lastDelivery": null,
       "recent": [],
       "missedLast8": [
+        "2026-11-22",
         "2026-11-15",
         "2026-11-08",
         "2026-11-01",
         "2026-10-25",
         "2026-10-18",
         "2026-10-11",
-        "2026-10-04",
-        "2026-09-27"
+        "2026-10-04"
       ],
       "note": "NOTHING HAS EVER BEEN DELIVERED FROM THIS TUBE. 2 inbox(es) LOADED AND WAITING. THE CRON IS COMMENTED OUT — IT WILL NOT FIRE."
     },
@@ -150,7 +150,7 @@
       "status": "WARN",
       "fired": 20,
       "last": "2026-11-08",
-      "lastAgeDays": 20,
+      "lastAgeDays": 21,
       "recent": [
         "dailyplanet:anubis:2026-11-08",
         "dailyplanet:caesar:rubicon-letter-reading-caesar-s-real-words",
