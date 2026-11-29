@@ -3028,6 +3028,454 @@ function racerWing(cls, side, emblem) {   // the wing's membrane: dark, ribbed i
   const emissive = new THREE.CanvasTexture(glow); emissive.colorSpace = THREE.SRGBColorSpace;
   return { map, emissive };
 }
+/* ==== V18: the Moon Racer fleet as the race flies it (moon-racer cape.html and hangar.html, Nov 2026), in place of the
+   caravel with gull's wings. One body for each piece of the back row (the pawns stay drones), White in pearl and Black
+   in Manor oak, the side's colour in the light; the fleet's own five as the race has them. The code below, from the
+   Moon Racer fleet module, is copied whole so the two stay the same craft: keep them the same. Here they are built
+   once, still (no moving surfaces, the wings forward on the board and part-swept in the volley), and merged.
+   The environment the metal and lacquer reflect: a small studio, sky above and warm ground below, two soft lights. */
+function RoomEnvironment() {
+  const s = new THREE.Scene(), c = document.createElement('canvas'); c.width = 64; c.height = 64; const x = c.getContext('2d'), gr = x.createLinearGradient(0, 0, 0, 64);
+  gr.addColorStop(0, '#eef4ff'); gr.addColorStop(0.48, '#9db7d4'); gr.addColorStop(0.52, '#5b5246'); gr.addColorStop(1, '#2a241e'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  s.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide })));
+  for (const [px, py, pz, w] of [[-4, 6, -3, 5], [5, 4, 4, 3]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w * .6), new THREE.MeshBasicMaterial({ color: new THREE.Color(4, 4, 3.8), side: THREE.DoubleSide })); m.position.set(px, py, pz); m.lookAt(0, 0, 0); s.add(m); }
+  return s;
+}
+/* ==== the Moon Racer fleet: five craft, one for each piece of the back row (built in the sandbox as concepts, Nov 2026).
+   A car designer's body on the original plan, a near-rectangular hull with four fins raked down where a car's wheels
+   would be, each piece its own school of design so it reads from behind, which is how the race sees it:
+     King   the Grand Tourer, coke-bottle: a pinched waist between flared haunches; level royal fins, squared
+     Queen  the Streamliner: pontoon fenders, a riveted gold spine, three engines; the widest royal fins, swept
+     Rook   the Tower coupé: the squarest, a glass tower for a cabin with gold battlements, a crenellated tail fin
+     Bishop the Mitre coupé: slimmer, a tall pointed mitre with its glowing slit, one diagonal gold crease
+     Knight the open-wheel Roadster: pods on double wishbones, a bubble canopy, a gold mane, Hornet twin tails
+   All share the gold shoulder line, a dorsal and a tail fin, the full-width light bar and the intake grille. White
+   flies pearl, Black flies Manor oak; the light is the side's colour. Bow to -Z, about 12.5 units long. */
+const buildCraft5 = (() => {
+const env = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+/* ==== shapes */
+const cr = (p0, p1, p2, p3, t) => 0.5 * (2*p1 + (-p0+p2)*t + (2*p0-5*p1+4*p2-p3)*t*t + (-p0+3*p1-3*p2+p3)*t*t*t);
+function smooth(keys, steps) {               // keys: arrays of numbers; Catmull-Rom between them
+  const out = [];
+  for (let i = 0; i < keys.length - 1; i++) for (let s = 0; s < steps; s++) {
+    const t = s / steps, a = keys[Math.max(0, i-1)], b = keys[i], c = keys[i+1], d = keys[Math.min(keys.length-1, i+2)];
+    out.push(b.map((_, k) => cr(a[k], b[k], c[k], d[k], t)));
+  }
+  out.push(keys[keys.length-1]); return out;
+}
+/* a body lofted along z through superellipse sections [z, halfWidth, top, bottom, n, yCentre] */
+/* LITE: the board's build, for many craft seen from afar: fewer segments, no belly, no seams (set by build()) */
+let LITE = false;
+function loft(keys, steps = 8, seg = 40) {
+  if (LITE) { steps = Math.max(3, steps >> 1); seg = 20; }
+  const S = smooth(keys, steps), pos = [], idx = [];
+  for (const [z, w, t, b, n, y] of S) for (let i = 0; i < seg; i++) {
+    const a = i / seg * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), e = 2 / n;
+    pos.push(w * Math.sign(c) * Math.abs(c) ** e, y + (s > 0 ? t : b) * Math.sign(s) * Math.abs(s) ** e, z);
+  }
+  for (let j = 0; j < S.length - 1; j++) for (let i = 0; i < seg; i++) {
+    const a = j*seg+i, b = j*seg+(i+1)%seg, c = a+seg, d = b+seg; idx.push(a, b, c, b, d, c);   // outward
+  }
+  for (const [j, flip] of [[0, 1], [S.length-1, 0]]) {
+    const ci = pos.length / 3, [z, , , , , y] = S[j]; pos.push(0, y, z);
+    for (let i = 0; i < seg; i++) { const a = j*seg+i, b = j*seg+(i+1)%seg; idx.push(...(flip ? [ci, b, a] : [ci, a, b])); }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
+/* a wing through stations [x, y, zLeading, chord, thickness]: a true section, leading edge forward (-z) */
+function wing(stations, mirror) {
+  const K = LITE ? 7 : 14, pos = [], idx = [], ring = 2 * K;
+  const yt = u => 5 * (0.2969*Math.sqrt(u) - 0.126*u - 0.3516*u*u + 0.2843*u**3 - 0.1015*u**4);
+  for (const [x, y, z0, ch, th] of stations) {
+    for (let i = 0; i < ring; i++) {
+      const top = i < K, u = top ? (1 - Math.cos(Math.PI * i / (K-1))) / 2 : (1 - Math.cos(Math.PI * (ring-1-i) / (K-1))) / 2;
+      pos.push(x * mirror, y + (top ? 1 : -1) * yt(u) * th * ch * 0.5 + ch * 0.04 * Math.sin(Math.PI*u), z0 + u * ch);
+    }
+  }
+  for (let j = 0; j < stations.length - 1; j++) for (let i = 0; i < ring; i++) {
+    const a = j*ring+i, b = j*ring+(i+1)%ring, c = a+ring, d = b+ring; idx.push(...(mirror > 0 ? [a, b, c, b, d, c] : [a, c, b, b, c, d]));
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  g.userData.le = stations.map(([x, y, z]) => new THREE.Vector3(x * mirror, y, z)); return g;
+}
+const tube = (pts, r, mat, closed = false) => new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, closed), pts.length * (LITE ? 3 : 12), r, LITE ? 4 : 8, closed), mat);
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+
+/* ==== materials */
+const M = {
+  gold: new THREE.MeshStandardMaterial({ color: 0xd4af50, metalness: 1, roughness: 0.28, envMap: env }),
+  brass: new THREE.MeshStandardMaterial({ color: 0xb8862e, metalness: 1, roughness: 0.4, envMap: env }),
+  dark: new THREE.MeshStandardMaterial({ color: 0x23201c, metalness: 0.8, roughness: 0.35, envMap: env }),
+  glass: new THREE.MeshPhysicalMaterial({ color: 0x0e1820, metalness: 0.2, roughness: 0.05, clearcoat: 1, envMap: env, envMapIntensity: 1.6 }),
+  red: new THREE.MeshStandardMaterial({ color: 0xc4202c, roughness: 0.8, side: THREE.DoubleSide }),
+};
+const lacquer = (c, extra = {}) => new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.35, metalness: 0.15, clearcoat: 1, clearcoatRoughness: 0.12, envMap: env, ...extra });
+const CACHE = new Map(), cached = (k, f) => CACHE.get(k) || (CACHE.set(k, f()), CACHE.get(k));
+const glow = c => cached('g' + c, () => new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(1.6), toneMapped: false, fog: false }));
+const plasma = (c, o) => cached('p' + c + ':' + o, () => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false }));
+let NEON = 0x35e6ff;
+
+/* an engine: lipped ring, dark throat, glowing core, plasma plume aft (+z) */
+function engine(g, x, y, z, r, len = 3, ring = M.gold) {
+  const t = new THREE.Mesh(new THREE.TorusGeometry(r, r * 0.16, 12, 36), ring); t.position.set(x, y, z); g.add(t);
+  const can = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.95, r * 0.8, r * 1.4, 32, 1, true), M.dark); can.rotation.x = Math.PI/2; can.position.set(x, y, z - r * 0.7); g.add(can);
+  const core = new THREE.Mesh(new THREE.CircleGeometry(r * 0.86, 32), glow(NEON)); core.position.set(x, y, z - r * 0.15); g.add(core);
+  const hot = new THREE.Mesh(new THREE.CircleGeometry(r * 0.4, 24), glow(0xffffff)); hot.position.set(x, y, z - r * 0.12); g.add(hot);
+  for (const [rr, ll, o, c] of [[0.8, len, 0.16, NEON], [0.5, len * 0.7, 0.14, NEON], [0.3, len * 0.4, 0.3, 0xffffff]]) {
+    const p = new THREE.Mesh(new THREE.ConeGeometry(r * rr, ll, 24, 1, true), plasma(c, o)); p.rotation.x = -Math.PI/2; p.position.set(x, y, z + ll/2); g.add(p);
+  }
+}
+function intake(g, x, y, z, r, sx = 1, sy = 1) {
+  const t = new THREE.Mesh(new THREE.TorusGeometry(r, r * 0.13, 12, 36), M.gold); t.scale.set(sx, sy, 1); t.position.set(x, y, z); g.add(t);
+  const d = new THREE.Mesh(new THREE.CircleGeometry(r * 0.9, 32), cached('throat', () => new THREE.MeshBasicMaterial({ color: 0x05080a }))); d.scale.set(sx, sy, 1); d.rotation.y = Math.PI; d.position.set(x, y, z + 0.05); g.add(d);
+  const n = new THREE.Mesh(new THREE.RingGeometry(r * 0.55, r * 0.9, 32), plasma(NEON, 0.55)); n.scale.set(sx, sy, 1); n.rotation.y = Math.PI; n.position.set(x, y, z + 0.08); g.add(n);
+}
+const mesh = (geo, mat, g) => { const m = new THREE.Mesh(geo, mat); g.add(m); return m; };
+
+
+/* ==== the moving surfaces. Every wing is a main panel with its parts on hinges, each hinge drawn as a dark line so it
+   reads: a slat along the leading edge (droops to land), and behind, the flap inboard and the aileron outboard; the front
+   fins carry a single elevator, each tail fin a rudder. actuate() moves them from the craft's bank, pitch, turn and speed. */
+const lerpS = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+function surface(root, g, paint, kind, s, A, B, hingeAtFront, gold) {
+  const geo = wing([A, B], s), hz = hingeAtFront ? 0 : 1;
+  const p0 = V(A[0] * s, A[1], A[2] + A[3] * hz), p1 = V(B[0] * s, B[1], B[2] + B[3] * hz);
+  const pivot = new THREE.Group(); pivot.position.copy(p0); g.add(pivot);
+  geo.translate(-p0.x, -p0.y, -p0.z); pivot.add(new THREE.Mesh(geo, paint));
+  if (gold) pivot.add(tube(geo.userData.le.map(v => v.clone().sub(p0)), .045, M.gold));
+  g.add(tube([p0, p1], .022, SHUT));
+  (root.userData.surf || (root.userData.surf = [])).push({ pivot, axis: p1.clone().sub(p0).normalize(), kind, s });
+  return { pivot, p0 };
+}
+/* a wing on its sweep pivot, as the Tomcat's: the whole wing, surfaces and all, turns about a pin near its root, in the
+   wing's own plane, so the tip swings aft and the craft folds into a delta for hypersonic flight. sweepCraft() sets it. */
+function ctlWing(g, paint, R, T, s, o) {
+  const sl = o.slat || 0, h = o.h || .7, gap = .025, cut = (st, a, b) => [st[0], st[1], st[2] + st[3] * a, st[3] * (b - a), st[4] * 1.25];
+  const W = new THREE.Group(); g.add(W);
+  mesh(wing([cut(R, sl, h), cut(T, sl, h)], s), paint, W);
+  if (sl) surface(g, W, paint, 'slat', s, cut(R, 0, sl - gap), cut(T, 0, sl - gap), false, true);
+  else W.add(tube([V(R[0] * s, R[1], R[2]), V(T[0] * s, T[1], T[2])], .045, M.gold));
+  const tr = st => cut(st, h + gap, 1);
+  let flap = null;
+  if (o.split == null) surface(g, W, paint, o.kind || 'elev', s, tr(R), tr(T), true);
+  else { const M1 = lerpS(R, T, o.split); flap = surface(g, W, paint, 'flap', s, tr(R), tr(M1), true); flap.tip = V(M1[0] * s, M1[1], M1[2] + M1[3]);
+         surface(g, W, paint, 'aileron', s, tr(lerpS(R, T, o.split + .03)), tr(T), true); }
+  if (o.extra) o.extra(W);
+  // the pin: at the root, a quarter of the way back along the chord; everything in the wing is re-hung about it
+  const P = V(R[0] * s, R[1], R[2] + R[3] * .25);
+  for (const c of W.children) c.position.sub(P);
+  W.position.copy(P);
+  const span = V(T[0] * s, T[1], T[2]).sub(V(R[0] * s, R[1], R[2])), ax = span.clone().cross(V(0, 0, 1)).normalize();
+  if (ax.clone().cross(span).z < 0) ax.negate();                 // turning by + swings the tip aft
+  (g.userData.sweep || (g.userData.sweep = [])).push({ W, axis: ax, max: o.sweep || .8 });
+  const tips = g.userData.tips || (g.userData.tips = []);
+  tips.push({ obj: W, at: V(T[0] * s, T[1], T[2] + T[3]).sub(P), kind: 'tip' });
+  if (flap) tips.push({ obj: flap.pivot, at: flap.tip.clone().sub(flap.p0), kind: 'flap' });
+}
+/* four fins at the corners, where a car's wheels would be: raked down and outboard, the rear pair the larger */
+function fins(g, mat, front, rear) {
+  for (const s of [-1, 1]) {
+    { const [x, y, z, ch, tx, ty, tz, tch] = front; ctlWing(g, mat, [x, y, z, ch, .09], [x + tx, y + ty, z + tz, tch, .07], s, { h: .66, kind: 'elev', sweep: .78 }); }
+    { const [x, y, z, ch, tx, ty, tz, tch] = rear; ctlWing(g, mat, [x, y, z, ch, .09], [x + tx, y + ty, z + tz, tch, .07], s, { slat: .14, h: .7, split: .45, sweep: .87 }); }
+  }
+}
+function sweepCraft(g, k) { for (const w of g.userData.sweep || []) w.W.quaternion.setFromAxisAngle(w.axis, w.max * k); }
+function actuate(g, c) {
+  for (const f of g.userData.surf || []) {
+    let d = 0;
+    if (f.kind === 'aileron') d = f.s * c.roll * .5;
+    else if (f.kind === 'elev') d = -c.pitch * .6;
+    else if (f.kind === 'flap') d = c.flap * .6 - c.pitch * .12;
+    else if (f.kind === 'slat') d = -c.flap * .32;
+    if (f.kind === 'rudder') f.pivot.quaternion.setFromAxisAngle(f.axis, c.yaw * .45);
+    else f.pivot.quaternion.setFromAxisAngle(f.axis, f.s * d);
+  }
+}
+const lightBar = (g, w, y, z, c = NEON) => { mesh(new THREE.BoxGeometry(w, .09, .06), glow(c), g).position.set(0, y, z);
+  const h = mesh(new THREE.PlaneGeometry(w * 1.04, .5), plasma(c, .18), g); h.position.set(0, y, z + .04); };
+const lamps = (g, x, y, z, w) => { for (const s of [-1, 1]) mesh(new THREE.BoxGeometry(w, .07, .05), glow(0xfff2d0), g).position.set(s * x, y, z); };
+const shoulder = (g, keys, f, lo = 1, hi = 1) => { for (const s of [-1, 1]) g.add(tube(smooth(keys, 4).slice(lo, -hi).map(([z, w, t, , , y]) => V(s * w * f, y + t * 0.62, z)), 0.045, M.gold)); };
+
+
+/* a blade fin on the centreline: its side profile as [z, y] points, extruded to a thickness with rounded edges, the
+   leading and top edges (the first `edge` points) in gold */
+/* the piece's mark on the tail: a gold roundel on a dark disc with the chess figure in gold, one each side of the fin */
+const BADGE = {};
+function badgeMat(glyph) {
+  return BADGE[glyph] || (BADGE[glyph] = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
+    const gold = () => { const gr = x.createLinearGradient(0, 30, 0, 226); gr.addColorStop(0, '#8a6a1e'); gr.addColorStop(.4, '#f7e3a4'); gr.addColorStop(.55, '#fff3c4'); gr.addColorStop(1, '#9a7722'); return gr; };
+    x.fillStyle = 'rgba(14,16,22,.92)'; x.beginPath(); x.arc(128, 128, 118, 0, Math.PI * 2); x.fill();
+    x.strokeStyle = gold(); x.lineWidth = 12; x.beginPath(); x.arc(128, 128, 112, 0, Math.PI * 2); x.stroke();
+    x.lineWidth = 3; x.beginPath(); x.arc(128, 128, 96, 0, Math.PI * 2); x.stroke();
+    x.font = '150px "Apple Symbols", "Segoe UI Symbol", "DejaVu Sans", Georgia, serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillStyle = 'rgba(0,0,0,.6)'; x.fillText(glyph + '\uFE0E', 131, 141); x.fillStyle = gold(); x.fillText(glyph + '\uFE0E', 128, 137);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+    return new THREE.MeshStandardMaterial({ map: t, transparent: true, alphaTest: .04, roughness: .35, metalness: .5, emissive: 0x3a2c08, emissiveIntensity: .35, envMap: env,
+      polygonOffset: true, polygonOffsetFactor: -2 });
+  })());
+}
+function badge(g, glyph, z, y, size, th) {
+  for (const sd of [-1, 1]) { const m = mesh(new THREE.PlaneGeometry(size, size), badgeMat(glyph), g); m.position.set(sd * (th * .95 + .012), y, z); m.rotation.y = sd * Math.PI / 2; }
+}
+function blade(g, pts, th, mat, edge = 3, rudder = 0) {
+  const ext = P => { const geo = new THREE.ExtrudeGeometry(new THREE.Shape(P.map(([z, y]) => new THREE.Vector2(z, y))), { depth: th, bevelEnabled: true, bevelThickness: th * .45, bevelSize: th * .45, bevelSegments: 3 });
+    geo.rotateY(-Math.PI / 2); geo.translate(th / 2, 0, 0); return geo; };
+  let mp = pts;
+  if (rudder) {                                                       // the rudder: the trailing strip, on its own hinge
+    const n = pts.length, T1 = pts[n - 2], T0 = pts[n - 1], H1 = [T1[0] - rudder, T1[1]], H0 = [T0[0] - rudder, T0[1]];
+    mp = [...pts.slice(0, n - 2), [H1[0] - .07, H1[1]], [H0[0] - .07, H0[1]]];
+    const geo = ext([H0, H1, T1, T0].map(([z, y]) => [z - H0[0], y - H0[1]])), pivot = new THREE.Group(); pivot.position.set(0, H0[1], H0[0]); g.add(pivot);
+    pivot.add(new THREE.Mesh(geo, mat)); g.add(tube([V(0, H0[1], H0[0] - .035), V(0, H1[1], H1[0] - .035)], th * .62, SHUT));
+    (g.userData.surf || (g.userData.surf = [])).push({ pivot, axis: V(0, H1[1] - H0[1], H1[0] - H0[0]).normalize(), kind: 'rudder', s: 1 });
+  }
+  mesh(ext(mp), mat, g);
+  g.add(tube(mp.slice(0, edge).map(([z, y]) => V(0, y + th * .2, z)), th * .55, M.gold));
+}
+
+/* the royal fins: a level pair out of the rear pods, above the four that rake down, a lamp in the side's colour at each tip */
+function royal(g, paint, [x, y, z, ch, tx, tz, tch]) {
+  for (const s of [-1, 1]) ctlWing(g, paint, [x, y, z, ch, .09], [tx, y + .05, tz, tch, .08], s, { slat: .14, h: .7, split: .4, sweep: .96,
+    extra: W => mesh(new THREE.SphereGeometry(.13, 12, 8), glow(NEON), W).position.set(s * (tx + .05), y + .06, tz + tch * .5) });
+}
+
+/* ==== the body's lines, and its underside
+   Doors: gullwings, as the 300SL's. The shut line rises from the sill, and where it meets the glass the door's frame
+   carries on over the canopy towards the centre line, where both doors hang from a gold spine. A bonnet seam forward.
+   Underneath, what makes it fly: a keel strake down the middle, the belly in panels, two water scoops forward (it
+   drinks on the deck), four lift thrusters, the landing-gear bays under the cabin, and the two vortex vents aft. */
+const SHUT = cached('shut', () => new THREE.MeshStandardMaterial({ color: 0x07080a, roughness: .7, metalness: .3 }));
+const BELLY = () => cached('belly', () => new THREE.MeshStandardMaterial({ color: 0x1d1e21, roughness: .5, metalness: .75, envMap: env }));
+function sectionAt(keys, z) {
+  const S = smooth(keys, 8); if (z <= S[0][0]) return S[0];
+  for (let i = 0; i < S.length - 1; i++) if (z <= S[i + 1][0]) { const t = (z - S[i][0]) / (S[i + 1][0] - S[i][0]); return S[i].map((v, k) => v + (S[i + 1][k] - v) * t); }
+  return S[S.length - 1];
+}
+const at = (keys, z, a, k = 1.008) => onBody(sectionAt(keys, z), a, k);
+const side = (s, a) => s > 0 ? a : Math.PI - a;                    // the same angle, mirrored to port
+const seam = (g, pts, r = .024, mat = SHUT) => g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), pts.length * 4, r, 6), mat));
+function bottomY(keys, x, z) {                                       // the belly's height at x across, z along
+  const S = sectionAt(keys, z); let best = null;
+  for (let i = 0; i <= 40; i++) { const p = onBody(S, -Math.PI / 2 + i / 40 * Math.PI / 2, 1); if (!best || Math.abs(p.x - Math.abs(x)) < Math.abs(best.x - Math.abs(x))) best = p; }
+  return best.y;
+}
+function doors(g, paint, keys, cab, [z0, z1], aSill, aBelt, zt) {
+  if (LITE) return;
+  const N = 7;
+  /* the sweep: from the top of each door's rear edge, rising over the deck and closing on the centre line at the tail fin */
+  if (zt) for (const s of [-1, 1]) { const q = []; for (let i = 0; i <= 12; i++) { const u = i / 12; q.push(at(keys, z1 + (zt - z1) * u, side(s, aBelt + (Math.PI / 2 - .05 - aBelt) * u ** 1.7))); } seam(g, q, .026); }
+  for (const s of [-1, 1]) {
+    const pts = [];
+    for (let i = 0; i <= N; i++) { const u = i / N; pts.push(at(keys, z0 + .3 * u, side(s, aSill + (aBelt - aSill) * u))); }   // the front edge, leaning back
+    if (!cab) for (let i = 1; i < N; i++) pts.push(at(keys, z0 + .3 + (z1 - z0 - .5) * i / N, side(s, aBelt)));
+    for (let i = 0; i <= N; i++) { const u = i / N; pts.push(at(keys, z1 - .2 * u, side(s, aBelt + (aSill - aBelt) * u))); }  // the rear edge
+    for (let i = 1; i < N; i++) pts.push(at(keys, z1 - (z1 - z0) * i / N, side(s, aSill)));                             // the sill
+    pts.push(pts[0].clone());
+    seam(g, pts);
+    if (cab) {                                                       // the frame over the glass, to the spine
+      const fr = (z, dz) => { const q = []; for (let i = 0; i <= N; i++) { const u = i / N; q.push(at(cab, z + dz * u, side(s, .1 + (Math.PI / 2 - .16) * u), 1.012)); } return q; };
+      g.add(tube(fr(z0 + .3, .35), .05, paint)); g.add(tube(fr(z1 - .2, -.3), .05, paint));
+      const rail = []; for (let i = 0; i <= N; i++) rail.push(at(cab, z0 + .3 + (z1 - z0 - .5) * i / N, side(s, .1), 1.012)); g.add(tube(rail, .04, paint));
+    }
+  }
+  if (cab) { const sp = []; for (let i = 0; i <= 8; i++) sp.push(at(cab, z0 + .5 + (z1 - z0 - .9) * i / 8, Math.PI / 2, 1.02)); g.add(tube(sp, .06, M.gold)); }
+}
+function bonnet(g, keys, [z0, z1], a = .5) {
+  if (LITE) return;
+  for (const s of [-1, 1]) { const q = []; for (let i = 0; i <= 6; i++) q.push(at(keys, z0 + (z1 - z0) * i / 6, Math.PI / 2 - s * a)); seam(g, q); }
+  const c = []; for (let i = 0; i <= 8; i++) c.push(at(keys, z1, Math.PI / 2 - a + 2 * a * i / 8)); seam(g, c);
+}
+function belly(g, keys, o) {
+  if (LITE) return;
+  const B = BELLY();
+  const kk = []; for (let i = 0; i <= 10; i++) { const z = o.z0 + (o.z1 - o.z0) * i / 10, yb = bottomY(keys, 0, z), e = Math.sin(Math.PI * i / 10);
+    kk.push([z, .02 + .22 * Math.sqrt(e), .04, .02 + .14 * Math.sqrt(e), 2.6, yb + .03]); }
+  mesh(loft(kk, 3), B, g);                                                                        // the keel
+  for (let z = o.z0 + 1.2; z < o.z1 - .6; z += 1.7) { const q = []; for (let i = 0; i <= 8; i++) q.push(at(keys, z, -Math.PI / 2 - .75 + 1.5 * i / 8)); seam(g, q); }
+  for (const s of [-1, 1]) { const q = []; for (let i = 0; i <= 8; i++) q.push(at(keys, o.z0 + .8 + (o.z1 - o.z0 - 1.6) * i / 8, side(s, -.82))); seam(g, q); }
+  for (const s of [-1, 1]) {
+    const x = s * o.scoop[1], z = o.scoop[0], yb = bottomY(keys, x, z + .8);                       // the water scoops
+    const sc = mesh(loft([[z, .05, .05, .05, 2, 0], [z + .25, .34, .12, .16, 2.4, 0], [z + 1.4, .3, .1, .12, 2.4, .02], [z + 1.9, .05, .04, .04, 2, .04]], 4), B, g); sc.position.set(x, yb - .08, 0);
+    mesh(new THREE.TorusGeometry(.22, .035, 8, 24), M.gold, g).position.set(x, yb - .1, z + .22).clone();
+    { const r = g.children[g.children.length - 1]; r.scale.set(1.4, .55, 1); }
+    const n = mesh(new THREE.CircleGeometry(.2, 20), plasma(NEON, .7), g); n.scale.set(1.4, .55, 1); n.rotation.y = Math.PI; n.position.set(x, yb - .1, z + .26);
+    for (const z2 of o.thrust) {                                                                 // the lift thrusters
+      const xt = s * o.tx, y2 = bottomY(keys, xt, z2) - .02;
+      const d = mesh(new THREE.CircleGeometry(.42, 28), B, g); d.rotation.x = Math.PI / 2; d.position.set(xt, y2, z2);
+      const r = mesh(new THREE.TorusGeometry(.42, .045, 8, 28), M.gold, g); r.rotation.x = Math.PI / 2; r.position.set(xt, y2 - .01, z2);
+      const c = mesh(new THREE.CircleGeometry(.3, 24), glow(NEON), g); c.rotation.x = Math.PI / 2; c.position.set(xt, y2 - .015, z2);
+      for (let k = 0; k < 3; k++) { const v = mesh(new THREE.BoxGeometry(.62, .03, .05), B, g); v.position.set(xt, y2 - .03, z2 - .2 + k * .2); }
+    }
+    const gx = s * o.gear[2], q = [];                                                               // the gear bays
+    for (const [zz, dx] of [[o.gear[0], -.32], [o.gear[0], .32], [o.gear[1], .32], [o.gear[1], -.32], [o.gear[0], -.32]]) q.push(V(gx + dx, bottomY(keys, gx + dx, zz) - .015, zz));
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(q, false, 'catmullrom', 0.05), 40, .022, 5), SHUT));
+    const vx = s * o.vent[1], vz = o.vent[0], vy = bottomY(keys, vx, vz) - .02;                    // the vortex vents
+    const vr = mesh(new THREE.TorusGeometry(.3, .05, 8, 28), M.gold, g); vr.rotation.x = Math.PI / 2; vr.position.set(vx, vy, vz);
+    const vd = mesh(new THREE.CircleGeometry(.28, 24), SHUT, g); vd.rotation.x = Math.PI / 2; vd.position.set(vx, vy - .005, vz);
+    for (let k = 0; k < 4; k++) { const b = mesh(new THREE.BoxGeometry(.5, .03, .04), M.gold, g); b.rotation.y = k * Math.PI / 4 + s * .3; b.position.set(vx, vy - .02, vz); }
+  }
+}
+
+/* ==== ♚ the King: the Grand Tourer with a coke-bottle waist: long hood, the body pinched in at the cabin between flared
+   front and rear haunches, so from above it is two wishbones meeting at the waist; the cabin set back, the widest tail and
+   light in the fleet, and a level pair of royal fins, broad and squared (chosen Nov 2026 over the boxy body and the
+   open-wheel layout, which went to the Knight) */
+function king(paint) {
+  const g = new THREE.Group();
+  const keys = [[-6.0, 1.6, .22, .22, 3, .55], [-5.4, 2.15, .45, .42, 4, .6], [-3.6, 2.35, .68, .5, 4.2, .64], [-1.3, 1.65, .8, .5, 3.4, .68], [0.6, 1.55, .84, .5, 3.2, .7], [2.6, 2.3, .84, .5, 4.2, .74], [4.8, 2.45, .72, .46, 4.4, .78], [5.95, 2.1, .55, .4, 4, .8]];
+  mesh(loft(keys), paint, g);
+  for (const s of [-1, 1]) {
+    mesh(loft([[2.0, .1, .1, .1, 2, .95], [3.0, .72, .8, .6, 2.6, .95], [4.6, .8, .82, .6, 2.6, .95], [5.8, .52, .52, .45, 2.6, .9], [6.1, .1, .1, .1, 2, .9]], 6), paint, g).position.x = s * 1.95;
+    mesh(loft([[-5.6, .1, .1, .1, 2, .8], [-4.8, .62, .62, .5, 2.6, .82], [-3.0, .64, .64, .5, 2.6, .85], [-2.0, .1, .1, .1, 2, .85]], 6), paint, g).position.x = s * 1.9;
+  }
+  const cab = [[-1.5, .2, .05, .05, 2, 1.38], [-0.6, 1.15, .62, .05, 3, 1.4], [1.0, 1.22, .82, .05, 3.2, 1.42], [3.0, 1.15, .55, .05, 3, 1.45], [4.4, .8, .14, .05, 2.6, 1.48]]; mesh(loft(cab, 6), M.glass, g);
+  mesh(loft([[-0.3, .2, .03, .03, 2, 2.2], [0.4, .9, .1, .05, 4, 2.18], [2.2, .95, .1, .05, 4, 2.16], [3.2, .2, .03, .03, 2, 1.98]], 5), paint, g);
+  shoulder(g, keys, .96);
+  intake(g, 0, .5, -6.05, .42, 3.2, .55); lamps(g, 1.4, .82, -5.6, .9);
+  lightBar(g, 4.1, 1.12, 6.0); engine(g, -1.0, .45, 6.0, .34, 3); engine(g, 1.0, .45, 6.0, .34, 3);
+  for (const x of [-1.6, -.4, .4, 1.6]) mesh(new THREE.BoxGeometry(.06, .4, 1.6), M.dark, g).position.set(x, .12, 5.2);
+  fins(g, paint, [2.2, .35, -4.9, 1.7, .9, -.95, .7, .8], [2.35, .3, 2.7, 2.5, 1.3, -1.2, 1.1, 1.1]);
+  blade(g, [[0.5, 2.2], [1.9, 2.95], [2.5, 2.95], [2.8, 2.2]], .12, paint);
+  blade(g, [[4.2, 1.45], [5.5, 2.95], [6.15, 2.95], [6.0, 1.45]], .14, paint, 3, .42); badge(g, '♚', 5.17, 2.1, .72, .14);
+  royal(g, paint, [2.55, 1.2, 2.8, 2.4, 4.8, 3.4, 1.5]);
+  doors(g, paint, keys, cab, [-0.9, 1.6], -.22, 1.0, 4.3); bonnet(g, keys, [-5.3, -2.6]);
+  belly(g, keys, { z0: -5.4, z1: 5.3, scoop: [-4.8, .95], thrust: [-3.5, 3.4], tx: 1.2, gear: [-.8, 1.2, .95], vent: [4.5, .8] });
+  return g;
+}
+
+/* rounded fender pods over the fins, as the King and Queen have them: [front, rear] for each side at |x| */
+function pods(g, paint, x, front, rear) { for (const s of [-1, 1]) for (const k of [front, rear]) mesh(loft(k, 6), paint, g).position.x = s * x; }
+/* ==== ♜ the Rook: the heaviest and squarest of the family, a tower for a cabin, battlements on its roof and its tail */
+function wedge(paint) {
+  const g = new THREE.Group();
+  const keys = [[-6.0, 1.9, .35, .3, 4, .6], [-5.3, 2.3, .6, .45, 5, .62], [-2.5, 2.45, .8, .5, 5, .66], [1, 2.5, .85, .5, 5, .7], [4.2, 2.45, .85, .5, 5, .74], [5.95, 2.3, .75, .45, 5, .76]];
+  mesh(loft(keys), paint, g);
+  pods(g, paint, 2.1, [[-5.9, .1, .1, .1, 2, .82], [-5.1, .68, .72, .52, 2.8, .84], [-3.0, .72, .74, .52, 2.8, .86], [-2.0, .1, .1, .1, 2, .86]],
+                      [[1.9, .1, .1, .1, 2, .95], [2.9, .75, .82, .6, 2.8, .96], [4.7, .8, .84, .6, 2.8, .96], [5.85, .52, .52, .45, 2.6, .92], [6.15, .1, .1, .1, 2, .9]]);
+  const cab = [[-2.3, .2, .05, .05, 2, 1.42], [-1.9, 1.45, .92, .05, 5, 1.44], [1.5, 1.45, .98, .05, 5, 1.46], [1.9, .2, .05, .05, 2, 1.48]]; mesh(loft(cab, 6), M.glass, g);
+  mesh(loft([[-2.0, .2, .03, .03, 2, 2.4], [-1.75, 1.52, .1, .05, 6, 2.4], [1.45, 1.52, .1, .05, 6, 2.42], [1.75, .2, .03, .03, 2, 2.42]], 5), paint, g);
+  for (let i = 0; i < 5; i++) for (const s of [-1, 1]) mesh(new THREE.BoxGeometry(.18, .2, .3), M.gold, g).position.set(s * 1.4, 2.58, -1.6 + i * .76);
+  for (let i = 0; i < 4; i++) for (const z of [-1.72, 1.65]) mesh(new THREE.BoxGeometry(.3, .2, .16), M.gold, g).position.set(-1.05 + i * .7, 2.58, z);
+  shoulder(g, keys, .96);
+  intake(g, 0, .5, -6.05, .42, 3.6, .5); lamps(g, 1.5, .8, -5.75, .9);
+  lightBar(g, 4.4, 1.25, 6.0); engine(g, -1.1, .5, 6.0, .36, 3); engine(g, 1.1, .5, 6.0, .36, 3);
+  for (const x of [-1.6, -.4, .4, 1.6]) mesh(new THREE.BoxGeometry(.06, .4, 1.6), M.dark, g).position.set(x, .15, 5.2);
+  fins(g, paint, [2.3, .35, -5.0, 1.7, .9, -.95, .7, .8], [2.4, .3, 2.7, 2.5, 1.3, -1.2, 1.1, 1.1]);
+  blade(g, [[2.1, 1.55], [3.0, 2.35], [3.9, 2.35], [4.2, 1.55]], .14, paint);
+  blade(g, [[4.9, 1.6], [5.0, 3.0], [5.3, 3.0], [5.3, 2.78], [5.55, 2.78], [5.55, 3.0], [5.8, 3.0], [5.8, 2.78], [6.05, 2.78], [6.05, 3.0], [6.15, 3.0], [6.15, 1.6]], .16, paint, 2); badge(g, '\u265C', 5.55, 2.2, .95, .16);
+  doors(g, paint, keys, cab, [-1.7, 1.2], -.22, .95, 4.95); bonnet(g, keys, [-5.4, -2.7]); belly(g, keys, { z0: -5.5, z1: 5.4, scoop: [-4.8, 1.05], thrust: [-3.6, 3.5], tx: 1.3, gear: [-1.4, 1.1, 1.35], vent: [4.6, .9] });
+  return g;
+}
+/* ==== 3 · the Streamliner */
+function streamliner(paint) {
+  const g = new THREE.Group();
+  const keys = [[-5.9, .9, .6, .3, 2.6, .8], [-4.8, 1.4, .78, .45, 3, .8], [-2, 1.6, .92, .5, 3, .85], [1, 1.65, 1.15, .5, 3, .9], [3.5, 1.5, 1.0, .5, 3, .9], [5.6, 1.0, .6, .4, 2.8, .85], [6.5, .5, .32, .3, 2.4, .8]];
+  mesh(loft(keys), paint, g);
+  for (const s of [-1, 1]) for (const k of [[[-6.0, .1, .1, .1, 2, .6], [-5.1, .62, .7, .5, 2.4, .62], [-3.2, .72, .75, .55, 2.4, .62], [-1.4, .3, .3, .3, 2.2, .6], [-0.8, .05, .05, .05, 2, .58]],
+                                              [[0.4, .05, .05, .05, 2, .6], [1.4, .55, .6, .5, 2.4, .62], [3.4, .78, .82, .6, 2.4, .66], [5.4, .5, .55, .45, 2.4, .66], [6.2, .08, .1, .1, 2, .64]]])
+    mesh(loft(k, 6), paint, g).position.x = s * 1.7;
+  const cab = [[-1.2, .2, .05, .05, 2, 1.6], [-.4, 1.05, .45, .05, 2.6, 1.62], [1.6, 1.15, .58, .05, 2.8, 1.7], [3.2, .8, .3, .05, 2.6, 1.7], [3.8, .2, .05, .05, 2, 1.68]]; mesh(loft(cab, 6), M.glass, g);
+  const seam = smooth(keys, 4).slice(0, -1).map(([z, , t, , , y]) => V(0, y + t + .02, z)); g.add(tube(seam, 0.11, M.gold));
+  for (let i = 2; i < seam.length - 1; i += 2) mesh(new THREE.SphereGeometry(.06, 8, 6), M.brass, g).position.set(.14, seam[i].y + .02, seam[i].z).clone();
+  for (let i = 2; i < seam.length - 1; i += 2) for (const s of [-1, 1]) mesh(new THREE.SphereGeometry(.055, 8, 6), M.brass, g).position.set(s * .15, seam[i].y, seam[i].z);
+  intake(g, 0, .72, -5.95, .45, 1.0, 1.25); lamps(g, 1.7, .72, -6.02, .5);
+  engine(g, 0, .82, 6.45, .4, 3.6); for (const s of [-1, 1]) engine(g, s * 1.7, .64, 6.15, .26, 2.4);
+  mesh(new THREE.BoxGeometry(1.6, .07, .05), glow(NEON), g).position.set(0, 1.3, 6.0);
+  fins(g, paint, [2.2, .2, -4.6, 1.6, .9, -.95, .7, .7], [2.3, .2, 2.4, 2.4, 1.3, -1.2, 1.1, 1.0]);
+  blade(g, [[2.5, 2.0], [3.6, 2.6], [4.1, 2.6], [4.5, 1.85]], .12, paint); blade(g, [[5.2, 1.3], [6.3, 2.75], [6.85, 2.7], [6.6, 1.05]], .13, paint, 3, .38); badge(g, '\u265B', 5.93, 1.82, .64, .13);
+  royal(g, paint, [2.3, .9, 2.0, 3.0, 6.0, 4.6, .75]);
+  doors(g, paint, keys, cab, [-0.6, 2.3], -.2, 1.0, 5.25); bonnet(g, keys, [-5.0, -2.6], .45); belly(g, keys, { z0: -5.2, z1: 5.9, scoop: [-4.4, .6], thrust: [-3.3, 3.2], tx: .85, gear: [-.6, 1.8, .85], vent: [5.0, .5] });
+  return g;
+}
+
+/* the point on a lofted section at angle a (0 = right side, pi/2 = top, pi = left), for lines that lie on the body */
+const onBody = ([z, w, t, b, n, y], a, k = 1.012) => { const c = Math.cos(a), s = Math.sin(a), e = 2 / n;
+  return V(k * w * Math.sign(c) * Math.abs(c) ** e, y + k * (s > 0 ? t : b) * Math.sign(s) * Math.abs(s) ** e, z); };
+/* ==== ♝ the Bishop: the family's rounded body, slimmer, a tall mitre for a cabin with its slit, one diagonal gold crease */
+function bishop(paint) {
+  const g = new THREE.Group();
+  const keys = [[-6.1, 1.3, .25, .25, 3, .55], [-5.3, 1.75, .5, .42, 3.6, .6], [-2, 1.9, .72, .48, 3.8, .64], [1.5, 1.95, .75, .48, 3.8, .68], [4.6, 1.85, .65, .45, 3.8, .72], [5.95, 1.65, .55, .42, 3.6, .74]];
+  mesh(loft(keys), paint, g);
+  pods(g, paint, 1.78, [[-5.8, .1, .1, .1, 2, .78], [-5.0, .55, .62, .45, 2.6, .8], [-3.0, .58, .64, .45, 2.6, .82], [-2.1, .1, .1, .1, 2, .82]],
+                       [[1.8, .1, .1, .1, 2, .9], [2.8, .62, .72, .52, 2.6, .9], [4.6, .66, .74, .52, 2.6, .92], [5.75, .42, .45, .4, 2.4, .9], [6.05, .1, .1, .1, 2, .88]]);
+  const mitre = [[-2.6, .15, .05, .05, 2, 1.18], [-1.5, .95, .85, .05, 1.7, 1.22], [0.3, 1.0, 1.5, .05, 1.45, 1.25], [2.2, .85, 1.1, .05, 1.6, 1.3], [3.5, .15, .08, .05, 2, 1.34]];
+  mesh(loft(mitre, 8), M.glass, g);
+  g.add(tube(smooth(mitre, 4).slice(1, -1).map(([z, , t, , , y]) => V(0, y + t + .01, z)), .05, M.gold));
+  const S = smooth(keys, 6).slice(4, -3); g.add(tube(S.map((k, i) => onBody(k, Math.PI * (1 - i / (S.length - 1)))), .06, M.gold));
+  g.add(tube([V(-.5, 1.75, -1.3), V(-.1, 2.3, 0), V(.4, 2.05, 1.3)], .03, glow(NEON)));
+  intake(g, 0, .55, -6.15, .34, 2.6, .6); lamps(g, 1.2, .72, -5.85, .6);
+  lightBar(g, 3.2, 1.15, 5.95); engine(g, 0, .62, 6.0, .42, 3.6); for (const s of [-1, 1]) engine(g, s * 1.78, .9, 6.05, .22, 2);
+  fins(g, paint, [1.85, .35, -5.0, 1.6, .95, -1.0, .75, .7], [1.95, .35, 2.6, 2.4, 1.35, -1.25, 1.1, 1.0]);
+  blade(g, [[1.4, 2.45], [2.4, 2.8], [2.8, 2.75], [3.5, 1.4]], .1, paint); blade(g, [[4.3, 1.35], [5.8, 3.35], [6.15, 3.25], [6.05, 1.3]], .13, paint, 3, .3); badge(g, '\u265D', 5.26, 2.0, .8, .13);
+  doors(g, paint, keys, mitre, [-1.8, 1.6], -.22, 1.0, 4.35); bonnet(g, keys, [-5.5, -2.9], .45); belly(g, keys, { z0: -5.6, z1: 5.4, scoop: [-4.8, .75], thrust: [-3.6, 3.4], tx: .95, gear: [-1.5, 1.2, 1.0], vent: [4.8, .6] });
+  return g;
+}
+/* ==== ♞ the Knight: the open-wheel layout, shorter and lighter than the King's: a narrow fuselage under a bubble canopy,
+   the four pods out on double wishbones, a raised neck behind the driver crested with a mane of gold blades, and twin tails
+   canted out over the two rear engines, as the Hornet's, each with its rudder. Sitting nose-down, ready to jump. */
+function knight(paint) {
+  const g = new THREE.Group();
+  const keys = [[-4.9, .45, .22, .2, 2.6, .62], [-4.1, .9, .5, .38, 3, .64], [-1.8, 1.1, .72, .46, 3.2, .66], [0.6, 1.15, .8, .48, 3.2, .7], [3.0, 1.05, .7, .44, 3, .72], [4.6, .85, .55, .4, 2.8, .74], [5.0, .6, .4, .32, 2.6, .74]];
+  mesh(loft(keys), paint, g);
+  const POD = [[-3.1, 2.3, .6, .62, .78], [3.0, 2.4, .72, .78, .86]];
+  for (const s of [-1, 1]) {
+    mesh(loft([[-4.7, .1, .1, .1, 2, .78], [-4.0, .56, .58, .44, 2.5, .78], [-2.2, .6, .62, .46, 2.5, .8], [-1.5, .1, .1, .1, 2, .8]], 6), paint, g).position.x = s * 2.3;
+    mesh(loft([[1.1, .1, .1, .1, 2, .86], [2.0, .66, .74, .56, 2.5, .86], [4.0, .72, .78, .56, 2.5, .88], [4.9, .5, .5, .42, 2.5, .86]], 6), paint, g).position.x = s * 2.4;
+    for (const [zc, x, w, , y] of POD) for (const dy of [.28, -.22]) {
+      const P = V(s * (x - w * .9), y + dy * .6, zc);
+      for (const dz of [-.85, .85]) { const A = V(s * 1.0, y + dy, zc + dz); g.add(tube([A, A.clone().lerp(P, .5).add(V(0, .04, 0)), P], .075, paint));
+        mesh(new THREE.SphereGeometry(.12, 10, 8), M.gold, g).position.copy(A); }
+      mesh(new THREE.SphereGeometry(.14, 10, 8), M.gold, g).position.copy(P);
+    }
+    /* the twin tails, canted out over the rear engines, each with a rudder */
+    const tail = new THREE.Group(); tail.position.set(s * 2.4, 1.5, 0); tail.rotation.z = -s * .35; g.add(tail);
+    blade(tail, [[2.3, 0], [3.9, 1.55], [4.55, 1.55], [4.85, 0]], .11, paint, 3, .3); badge(tail, '\u265E', 3.68, .72, .9, .11);
+    (g.userData.surf || (g.userData.surf = [])).push(...tail.userData.surf);
+    engine(g, s * 2.4, .86, 4.95, .3, 2.6);
+  }
+  /* the cockpit: a fighter's bubble canopy over the seat, a gold bow at the windscreen, flowing back into the neck and its mane */
+  mesh(loft([[-1.9, .1, .05, .05, 2, 1.32], [-1.5, .62, .16, .05, 3, 1.34], [0.4, .65, .18, .05, 3, 1.4], [0.8, .1, .05, .05, 2, 1.42]], 5), M.dark, g);
+  const cab = [[-2.6, .12, .05, .05, 2, 1.32], [-1.9, .62, .5, .05, 2.4, 1.33], [-0.6, .7, .72, .05, 2.3, 1.36], [0.6, .62, .62, .05, 2.3, 1.4], [1.5, .3, .3, .05, 2.2, 1.42], [1.9, .08, .06, .05, 2, 1.42]];
+  mesh(loft(cab, 8), M.glass, g);
+  g.add(tube([-Math.PI * .02, .25, .5, .75, 1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, Math.PI * 1.02].map(a => at(cab, -1.85, Math.min(Math.PI, Math.max(0, a)), 1.02)), .05, M.gold));
+  const neck = [[0.6, .1, .05, .05, 2, 1.4], [1.3, .5, .66, .05, 2.4, 1.42], [2.4, .46, .5, .05, 2.6, 1.42], [3.6, .22, .18, .05, 2.4, 1.4], [4.1, .05, .05, .05, 2, 1.38]];
+  mesh(loft(neck, 8), paint, g);
+  smooth(neck, 6).slice(4, -4).forEach(([z, , t, , , y], i) => { if (i % 2) return; const h = .16 + t * .32; const b = mesh(new THREE.BoxGeometry(.05, h, .3), M.gold, g); b.position.set(0, y + t + h * .35, z); b.rotation.x = .5; });
+  shoulder(g, keys, .9);
+  intake(g, 0, .62, -4.95, .3, 1.5, .7); for (const s of [-1, 1]) mesh(new THREE.BoxGeometry(.5, .07, .05), glow(0xfff2d0), g).position.set(s * 2.3, .86, -4.72);
+  lightBar(g, 1.5, 1.05, 5.05); mesh(new THREE.BoxGeometry(5.3, .07, .05), glow(NEON), g).position.set(0, .4, 5.0);
+  fins(g, paint, [2.35, .3, -3.9, 1.4, .9, -.85, .7, .6], [2.5, .3, 2.0, 2.3, 1.3, -1.2, 1.1, 1.0]);
+  doors(g, paint, keys, cab, [-1.6, 0.6], -.22, 1.05, 4.2); bonnet(g, keys, [-4.2, -2.4], .4);
+  belly(g, keys, { z0: -4.4, z1: 4.6, scoop: [-3.8, .55], thrust: [-2.6, 2.4], tx: .7, gear: [-.9, 1.0, .6], vent: [4.0, .5] });
+  g.rotation.x = -0.05;
+  return g;
+}
+
+
+const BUILD = { king, queen: streamliner, rook: wedge, bishop: bishop, knight: knight };
+const build = function (cls, side, hue, lite) {
+  NEON = hue; LITE = !!lite;
+  const paint = side === 'b' ? lacquer(0x22160e, { metalness: 0.55, roughness: 0.3, envMapIntensity: 1.6 }) : lacquer(0xd8d1c0, { roughness: 0.34, clearcoat: 0.7, envMapIntensity: 0.75 });
+  paint.userData.hull = true;
+  const g = (BUILD[cls] || streamliner)(paint); LITE = false;
+  g.userData.racer = { thrusters: [], phase: Math.random() * 7 }; g.userData.L = 12.5; g.userData.HB = 2.4;
+  return g;
+};
+build.actuate = actuate; build.sweep = sweepCraft; return build;
+})();
+const actuateCraft = buildCraft5.actuate, sweepCraft = buildCraft5.sweep;
+
+const FLEET_PIECE = { amenti: 'queen', gannlab: 'rook', chess: 'knight', x: 'king', amentilive: 'bishop' };
+function buildRacer5(cls, side, name, emblem, sweep, full) {
+  const piece = FLEET_PIECE[side] || (['king', 'queen', 'rook', 'bishop', 'knight'].includes(cls) ? cls : 'queen');
+  const c = buildCraft5(piece, side === 'b' ? 'b' : 'w', RACER_NEON[side] || 0x35e6ff, !full);   // the board's many craft in the light build
+  buildCraft5.actuate(c, { roll: 0, pitch: 0, yaw: 0, flap: 0 }); buildCraft5.sweep(c, sweep || 0);
+  c.rotation.y = Math.PI / 2; c.scale.setScalar(0.8); c.position.y = 0.9;     // bow to -X and the old hull's size (10 long), fins clear of the square
+  const ship = new THREE.Group(); ship.add(c);
+  Object.assign(ship.userData, { racer: { thrusters: [], phase: Math.random() * 7 }, sails: [], L: 10, HB: 2.2, top: [0, 4.6] });
+  return ship;
+}
 function buildRacer(cls, side, name, emblem) {
   const M = racerMats(side), ship = new THREE.Group(), neonHue = RACER_NEON[side];
   const sailW = 5, sailH = sailW * 1.5, HULL_L = sailW * 2, HULL_W = sailW * 0.8, HULL_H = sailH * 0.32;
@@ -3135,7 +3583,7 @@ function racerFrame(t) {            // the drive at work: a slow neon throb per 
 function place(side, sqX, sqZ, cls, name) {
   cls = cls || shipClass; sternName = name || null;
   const drone = SK && cls === 'pawn';   // V18: the pawns are drones
-  const g = drone ? buildDrone(side, name) : SK ? mergeShip(buildRacer(cls, side, name)) : mergeShip(cls === 'rook' ? buildGalleon(side) : buildClass(cls, side)); sternName = null; if (!drone) g.scale.setScalar(SCALE);   // V18: the Moon Racer craft
+  const g = drone ? buildDrone(side, name) : SK ? mergeShip(buildRacer5(cls, side, name)) : mergeShip(cls === 'rook' ? buildGalleon(side) : buildClass(cls, side)); sternName = null; if (!drone) g.scale.setScalar(SCALE);   // V18: the Moon Racer craft
   const piece = drone ? null : masthead(cls, side, g.userData.top);   // the king's and queen's glory over the main truck
   if (piece) g.add(piece);
   const sL = g.userData.L || L, sHB = g.userData.HB || HB;
@@ -4952,7 +5400,7 @@ function berthFor(kind, file) {
   return new THREE.Vector3(0, 0, file <= 3 ? -(30 + (3 - file) * 30) : 30 + (file - 5) * 30);
 }
 function harbourShip(cls, side, name) {
-  sternName = name || null; const g = mergeShip(SK ? buildRacer(cls, side, name) : cls === 'rook' ? buildGalleon(side) : buildClass(cls, side)); sternName = null;
+  sternName = name || null; const g = mergeShip(SK ? buildRacer5(cls, side, name) : cls === 'rook' ? buildGalleon(side) : buildClass(cls, side)); sternName = null;
   g.scale.setScalar(SCALE); setGuns(g, false);
   return g;
 }
@@ -5121,7 +5569,7 @@ function volley() {
   DIRIGIBLE.updateMatrixWorld(true); VOLLEY.last = performance.now();
   const from = DIRIGIBLE.position.clone(), dir = new THREE.Vector3(-from.x, 0, -from.z).normalize(), across = new THREE.Vector3(-dir.z, 0, dir.x);
   VOLLEY_FLEET.forEach(([key, title, emblem], i) => {
-    const g = mergeShip(buildRacer('racer', key, title, emblem)); g.scale.setScalar(SCALE);
+    const g = mergeShip(buildRacer5('racer', key, title, emblem, .65, true)); g.scale.setScalar(SCALE);
     const holder = new THREE.Group(); holder.add(g); const v = vortexUnder(9 * SCALE, RACER_NEON[key]); v.position.y = -5; holder.add(v); scene.add(holder);
     const bay = 2 * i + 4, B = DIRIGIBLE.localToWorld(BAYS[bay].clone().sub(new THREE.Vector3(0, DIRIGIBLE_Y, 0))), lane = (i - 2) * 140;
     const pts = [B, B.clone().add(new THREE.Vector3(0, 90, 0)),
