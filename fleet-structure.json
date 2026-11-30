@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-11-29T06:15:09.957Z",
+    "generated": "2026-11-30T03:06:44.306Z",
     "scanner": "tools/scan.js",
     "root": "/home/runner/work/Amenti.live/Amenti.live",
     "note": "OBSERVED. Nothing here was typed by a human. If it disagrees with a document, THE DOCUMENT IS WRONG."
@@ -1609,7 +1609,7 @@
     {
       "file": "fleet-manifest.js",
       "bytes": 55754,
-      "sha256": "88afa150ff130645",
+      "sha256": "173f4ff5b67ccc5b",
       "type": "js",
       "declares": [
         "FLEET_MANIFEST"
@@ -1696,7 +1696,7 @@
     {
       "file": "game01.html",
       "bytes": 1637854,
-      "sha256": "7042676b286d892a",
+      "sha256": "0c8fffa194eefe4d",
       "type": "html",
       "declares": [
         "AppNames",
