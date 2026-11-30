@@ -1,17 +1,16 @@
 {
-  "at": "2026-11-29T20:34:57.962Z",
+  "at": "2026-11-30T08:28:40.001Z",
   "by": "probes/probe-ordnance.mjs",
   "hold": {
-    "count": 298,
+    "count": 303,
     "prefixes": {
-      "atlantica:": 133,
+      "atlantica:": 138,
       "dailyplanet:": 20,
-      "idx:": 1,
-      "watch:": 138,
+      "watch:": 139,
       "week:": 6
     }
   },
-  "today": "2026-11-29",
+  "today": "2026-11-30",
   "thisWeek": "2026-11-29",
   "note": "THE FIRING LOG. What the fleet has actually published, read from the Worker's own KV. A schedule that nobody checks is a promise nobody keeps.",
   "tubes": {
@@ -19,12 +18,12 @@
       "id": "ATLANTICA",
       "cadence": "daily",
       "status": "OK",
-      "fired": 120,
+      "fired": 125,
       "last": {
         "date": "2026-11-29",
-        "figure": "edward-gibbon"
+        "figure": "bram-stoker"
       },
-      "lastAgeDays": 0,
+      "lastAgeDays": 1,
       "missedLast14": [
         "2026-11-28",
         "2026-11-26",
@@ -38,9 +37,34 @@
       ],
       "recent": [
         {
+          "figure": "bram-stoker",
+          "date": "2026-11-29",
+          "key": "atlantica:bram-stoker:2026-11-29"
+        },
+        {
+          "figure": "diego-velazquez",
+          "date": "2026-11-29",
+          "key": "atlantica:diego-velazquez:2026-11-29"
+        },
+        {
           "figure": "edward-gibbon",
           "date": "2026-11-29",
           "key": "atlantica:edward-gibbon:2026-11-29"
+        },
+        {
+          "figure": "louis-pasteur",
+          "date": "2026-11-29",
+          "key": "atlantica:louis-pasteur:2026-11-29"
+        },
+        {
+          "figure": "marcel-proust",
+          "date": "2026-11-29",
+          "key": "atlantica:marcel-proust:2026-11-29"
+        },
+        {
+          "figure": "saint-nicholas",
+          "date": "2026-11-29",
+          "key": "atlantica:saint-nicholas:2026-11-29"
         },
         {
           "figure": "david-hume",
@@ -81,34 +105,9 @@
           "figure": "empress-elisabeth-of-austria",
           "date": "2026-11-11",
           "key": "atlantica:empress-elisabeth-of-austria:2026-11-11"
-        },
-        {
-          "figure": "shaka",
-          "date": "2026-11-11",
-          "key": "atlantica:shaka:2026-11-11"
-        },
-        {
-          "figure": "friedrich-engels",
-          "date": "2026-10-26",
-          "key": "atlantica:friedrich-engels:2026-10-26"
-        },
-        {
-          "figure": "marcus-aurelius",
-          "date": "2026-10-20",
-          "key": "atlantica:marcus-aurelius:2026-10-20"
-        },
-        {
-          "figure": "steven-spielberg",
-          "date": "2026-10-20",
-          "key": "atlantica:steven-spielberg:2026-10-20"
-        },
-        {
-          "figure": "sun-tzu",
-          "date": "2026-10-18",
-          "key": "atlantica:sun-tzu:2026-10-18"
         }
       ],
-      "note": "120 dispatch(es) in the hold · last 2026-11-29 (edward-gibbon) · MISSED 9 of the last 14 days"
+      "note": "125 dispatch(es) in the hold · last 2026-11-29 (bram-stoker) · MISSED 9 of the last 14 days"
     },
     "THE WEEK": {
       "id": "THE WEEK",
@@ -151,7 +150,7 @@
       "status": "WARN",
       "fired": 20,
       "last": "2026-11-08",
-      "lastAgeDays": 21,
+      "lastAgeDays": 22,
       "recent": [
         "dailyplanet:anubis:2026-11-08",
         "dailyplanet:caesar:rubicon-letter-reading-caesar-s-real-words",
