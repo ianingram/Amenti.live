@@ -6642,31 +6642,31 @@ tune(idx>=0?idx:0);
   function nm(s){ return (s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim(); }
 
   var COUNCILS = [
-    {id:'leadership',name:'Leadership',anchors:['abraham lincoln','nelson mandela','winston churchill','george washington','marcus aurelius','elizabeth i','gandhi'],
+    {id:'leadership',name:'Leadership',glyph:'♛',blurb:'Those who carried nations. How to lead, and what it costs.',anchors:['abraham lincoln','nelson mandela','winston churchill','george washington','marcus aurelius','elizabeth i','gandhi'],
      title:['president','prime minister','statesman','monarch','king','queen','emperor','empress','chancellor','governor','founder','leader','dictator','pharaoh','sultan','caliph','sovereign','prince'],
      bio:['unified','founded','reformer','abolitionist']},
-    {id:'wealth',name:'Wealth',anchors:['andrew carnegie','john d rockefeller','j p morgan','rothschild','jakob fugger','crassus','cosimo de medici'],
+    {id:'wealth',name:'Wealth',glyph:'⚖',blurb:'Merchants, bankers and builders of fortunes. Money, made and kept.',anchors:['andrew carnegie','john d rockefeller','j p morgan','rothschild','jakob fugger','crassus','cosimo de medici'],
      title:['financier','banker','merchant','magnate','industrialist','tycoon','investor','economist','trader','finance'],
      bio:['wealth','fortune','richest','banking']},
-    {id:'relationship',name:'Relationship',anchors:['cleopatra','abigail adams','heloise','sappho','ovid','simone de beauvoir','jane austen','casanova'],
+    {id:'relationship',name:'Relationship',glyph:'♥',blurb:'Lovers, spouses and the poets of the heart.',anchors:['cleopatra','abigail adams','heloise','sappho','ovid','simone de beauvoir','jane austen','casanova'],
      title:['courtesan'],
      bio:['love','marriage','romance','devotion']},
-    {id:'careers',name:'Careers',anchors:['leonardo da vinci','miyamoto musashi','nikola tesla','marie curie','michelangelo','johann sebastian bach','ludwig van beethoven'],
+    {id:'careers',name:'Careers',glyph:'⚒',blurb:'Masters of a craft. How the work is learned, and done.',anchors:['leonardo da vinci','miyamoto musashi','nikola tesla','marie curie','michelangelo','johann sebastian bach','ludwig van beethoven'],
      title:['artist','painter','sculptor','composer','scientist','inventor','writer','author','poet','architect','mathematician','physicist','engineer','musician','master','craftsman','philosopher','playwright','singer','dancer','photographer','director','designer','journalist','actor','astronomer','chemist','biologist','historian'],
      bio:['mastered','apprentice','craft']},
-    {id:'spiritual',name:'Spiritual',anchors:['gautama','buddha','jesus','laozi','rumi','thomas aquinas','moses','confucius','=muhammad'],
+    {id:'spiritual',name:'Spiritual',glyph:'☸',blurb:'Prophets, sages and mystics. The questions under the questions.',anchors:['gautama','buddha','jesus','laozi','rumi','thomas aquinas','moses','confucius','=muhammad'],
      title:['prophet','mystic','monk','saint','theologian','philosopher','guru','sage','priest','imam','rabbi','lawgiver','pope','apostle','patriarch','martyr','seer'],
      bio:['enlightenment','meditation','divine','salvation']},
-    {id:'health',name:'Health',anchors:['hippocrates','galen','avicenna','florence nightingale','louis pasteur','marcus aurelius','hua tuo'],
+    {id:'health',name:'Health',glyph:'⚕',blurb:'Healers and physicians. The body, and its keeping.',anchors:['hippocrates','galen','avicenna','florence nightingale','louis pasteur','marcus aurelius','hua tuo'],
      title:['physician','doctor','healer','nurse','surgeon','neurologist','anatomist'],
      bio:['medicine']},
-    {id:'war',name:'War',anchors:['sun tzu','napoleon','hannibal','julius caesar','alexander the great','genghis khan','khalid'],
+    {id:'war',name:'War',glyph:'⚔',blurb:'Generals and strategists. Conflict, and how it is won.',anchors:['sun tzu','napoleon','hannibal','julius caesar','alexander the great','genghis khan','khalid'],
      title:['general','admiral','commander','strateg','conquer','warlord','warrior','military','marshal','tactician','samurai','knight','sword','conquistador','shogun'],
      bio:['battle','campaign','siege','army']},
-    {id:'political',name:'Political',anchors:['machiavelli','bismarck','augustus','catherine the great','talleyrand','cleopatra'],
+    {id:'political',name:'Political',glyph:'☗',blurb:'Statesmen, reformers and schemers. Power, and its uses.',anchors:['machiavelli','bismarck','augustus','catherine the great','talleyrand','cleopatra'],
      title:['diplomat','politician','senator','minister','ambassador','reformer','revolutionary','statesman','dictator','activist','suffragist','lawmaker','orator'],
      bio:['alliance','negotiat','faction','throne','intrigue']},
-    {id:'business',name:'Business',anchors:['andrew carnegie','john d rockefeller','henry ford','cornelius vanderbilt','jakob fugger','marco polo'],
+    {id:'business',name:'Business',glyph:'⎈',blurb:'Founders and traders. What makes a venture stand.',anchors:['andrew carnegie','john d rockefeller','henry ford','cornelius vanderbilt','jakob fugger','marco polo'],
      title:['merchant','industrialist','magnate','tycoon','entrepreneur','founder','trader','manufacturer','businessman','media'],
      bio:['company','enterprise','commercial']}
   ];
@@ -8333,8 +8333,6 @@ window.AMENTI_VOICE = {
 <script src="amenti-art-2.js?v=ec74203b" defer></script> 
 <script src="amenti-leaderboard.js?v=3bd469b9" defer></script>  
 <script src="amenti-readaloud.js?v=e97258f9" defer></script>  
-})();
-</script>
 <script src="amenti-vallhalla-signup.js?v=9aea018b" defer></script>
   <script src="amenti-flourish.js?v=285c68c5" defer></script>
   <script src="amenti-mascot.js?v=d141d87a" defer></script>
