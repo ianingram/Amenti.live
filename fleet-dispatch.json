@@ -1,16 +1,16 @@
 {
-  "at": "2026-11-30T08:28:40.001Z",
+  "at": "2026-12-01T02:13:03.486Z",
   "by": "probes/probe-ordnance.mjs",
   "hold": {
-    "count": 303,
+    "count": 304,
     "prefixes": {
       "atlantica:": 138,
       "dailyplanet:": 20,
-      "watch:": 139,
+      "watch:": 140,
       "week:": 6
     }
   },
-  "today": "2026-11-30",
+  "today": "2026-12-01",
   "thisWeek": "2026-11-29",
   "note": "THE FIRING LOG. What the fleet has actually published, read from the Worker's own KV. A schedule that nobody checks is a promise nobody keeps.",
   "tubes": {
@@ -23,8 +23,9 @@
         "date": "2026-11-29",
         "figure": "bram-stoker"
       },
-      "lastAgeDays": 1,
+      "lastAgeDays": 2,
       "missedLast14": [
+        "2026-11-30",
         "2026-11-28",
         "2026-11-26",
         "2026-11-25",
@@ -107,7 +108,7 @@
           "key": "atlantica:empress-elisabeth-of-austria:2026-11-11"
         }
       ],
-      "note": "125 dispatch(es) in the hold · last 2026-11-29 (bram-stoker) · MISSED 9 of the last 14 days"
+      "note": "125 dispatch(es) in the hold · last 2026-11-29 (bram-stoker) · MISSED 10 of the last 14 days"
     },
     "THE WEEK": {
       "id": "THE WEEK",
@@ -150,7 +151,7 @@
       "status": "WARN",
       "fired": 20,
       "last": "2026-11-08",
-      "lastAgeDays": 22,
+      "lastAgeDays": 23,
       "recent": [
         "dailyplanet:anubis:2026-11-08",
         "dailyplanet:caesar:rubicon-letter-reading-caesar-s-real-words",
