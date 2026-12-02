@@ -1,16 +1,16 @@
 {
-  "at": "2026-12-01T02:13:03.486Z",
+  "at": "2026-12-02T02:40:13.682Z",
   "by": "probes/probe-ordnance.mjs",
   "hold": {
-    "count": 304,
+    "count": 306,
     "prefixes": {
-      "atlantica:": 138,
+      "atlantica:": 139,
       "dailyplanet:": 20,
-      "watch:": 140,
+      "watch:": 141,
       "week:": 6
     }
   },
-  "today": "2026-12-01",
+  "today": "2026-12-02",
   "thisWeek": "2026-11-29",
   "note": "THE FIRING LOG. What the fleet has actually published, read from the Worker's own KV. A schedule that nobody checks is a promise nobody keeps.",
   "tubes": {
@@ -18,12 +18,12 @@
       "id": "ATLANTICA",
       "cadence": "daily",
       "status": "OK",
-      "fired": 125,
+      "fired": 126,
       "last": {
-        "date": "2026-11-29",
-        "figure": "bram-stoker"
+        "date": "2026-12-01",
+        "figure": "plato"
       },
-      "lastAgeDays": 2,
+      "lastAgeDays": 1,
       "missedLast14": [
         "2026-11-30",
         "2026-11-28",
@@ -37,6 +37,11 @@
         "2026-11-18"
       ],
       "recent": [
+        {
+          "figure": "plato",
+          "date": "2026-12-01",
+          "key": "atlantica:plato:2026-12-01"
+        },
         {
           "figure": "bram-stoker",
           "date": "2026-11-29",
@@ -101,14 +106,9 @@
           "figure": "musashi",
           "date": "2026-11-15",
           "key": "atlantica:musashi:2026-11-15"
-        },
-        {
-          "figure": "empress-elisabeth-of-austria",
-          "date": "2026-11-11",
-          "key": "atlantica:empress-elisabeth-of-austria:2026-11-11"
         }
       ],
-      "note": "125 dispatch(es) in the hold · last 2026-11-29 (bram-stoker) · MISSED 10 of the last 14 days"
+      "note": "126 dispatch(es) in the hold · last 2026-12-01 (plato) · MISSED 10 of the last 14 days"
     },
     "THE WEEK": {
       "id": "THE WEEK",
@@ -151,7 +151,7 @@
       "status": "WARN",
       "fired": 20,
       "last": "2026-11-08",
-      "lastAgeDays": 23,
+      "lastAgeDays": 24,
       "recent": [
         "dailyplanet:anubis:2026-11-08",
         "dailyplanet:caesar:rubicon-letter-reading-caesar-s-real-words",
