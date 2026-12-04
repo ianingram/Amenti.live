@@ -1,30 +1,31 @@
 {
-  "at": "2026-12-03T07:29:26.126Z",
+  "at": "2026-12-04T07:57:52.072Z",
   "by": "probes/probe-ordnance.mjs",
   "hold": {
-    "count": 307,
+    "count": 308,
     "prefixes": {
       "atlantica:": 139,
       "dailyplanet:": 20,
-      "watch:": 142,
+      "watch:": 143,
       "week:": 6
     }
   },
-  "today": "2026-12-03",
+  "today": "2026-12-04",
   "thisWeek": "2026-11-29",
   "note": "THE FIRING LOG. What the fleet has actually published, read from the Worker's own KV. A schedule that nobody checks is a promise nobody keeps.",
   "tubes": {
     "ATLANTICA": {
       "id": "ATLANTICA",
       "cadence": "daily",
-      "status": "OK",
+      "status": "WARN",
       "fired": 126,
       "last": {
         "date": "2026-12-01",
         "figure": "plato"
       },
-      "lastAgeDays": 2,
+      "lastAgeDays": 3,
       "missedLast14": [
+        "2026-12-03",
         "2026-12-02",
         "2026-11-30",
         "2026-11-28",
@@ -33,8 +34,7 @@
         "2026-11-23",
         "2026-11-22",
         "2026-11-21",
-        "2026-11-20",
-        "2026-11-19"
+        "2026-11-20"
       ],
       "recent": [
         {
@@ -151,7 +151,7 @@
       "status": "WARN",
       "fired": 20,
       "last": "2026-11-08",
-      "lastAgeDays": 25,
+      "lastAgeDays": 26,
       "recent": [
         "dailyplanet:anubis:2026-11-08",
         "dailyplanet:caesar:rubicon-letter-reading-caesar-s-real-words",
