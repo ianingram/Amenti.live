@@ -24065,13 +24065,16 @@ function _mrOpen() {
 const _MR_HANGAR = 'https://ianingram.github.io/moon-racer/hangar.html';
 function _mrHangar() {
     if (_mr.open || gameMode !== 'chess') return;
-    const b = (typeof getBoardState === 'function' && getBoardState()) || [], side = _mrSide(), fleet = [];
+    const b = getBoardState(), side = _mrSide(), fleet = [];
     for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { const q = b[r] && b[r][c];
         if (q && q.type !== 'p' && q.color === side) fleet.push({ p: q.type }); }
     if (!fleet.length) fleet.push({ p: 'k' });                       // she always has her king
-    const t = (typeof turn !== 'undefined') ? turn : 'w';
-    const st = (typeof status !== 'undefined') ? status : '';
-    const winner = st === 'checkmate' ? (t === 'w' ? 'b' : 'w') : st === 'win-w' ? 'w' : st === 'win-b' ? 'b' : null;
+    // The chess outcome comes from ChessRules, never from the ambient `status`: this function sits in the scope
+    // where `status` is the CHECKERS game's, and `turn` is not in scope here at all.
+    const CR = (typeof ChessRules !== 'undefined') ? ChessRules : null;
+    const st = (CR && CR.getChessStatus) ? CR.getChessStatus() : '';
+    const t = (CR && CR.getChessTurn) ? CR.getChessTurn() : 'w';
+    const winner = st === 'checkmate' ? (t === 'w' ? 'b' : 'w') : null;   // mate: the side NOT to move gave it
     const won = winner ? (winner === side ? '1' : '0') : 'draw';
     const url = _MR_HANGAR + '?from=amenti&fleet=' + encodeURIComponent(JSON.stringify(fleet)) + '&won=' + won + '&side=' + side;
     const el = document.createElement('div');
@@ -33327,7 +33330,8 @@ function animate() {
 
         // V18: the race button shows on the sky board; while a race is flown, game01 (and the fleet with it) rests
         { const on = currentViewId === 18 && gameMode === 'chess'; if ((raceMenuBtn.style.display !== 'none') !== on) { raceMenuBtn.style.display = raceMenuSep.style.display = on ? '' : 'none'; } }
-        { const done = status === 'checkmate' || status === 'stalemate' || status === 'win-w' || status === 'win-b';
+        { const _cst = (typeof ChessRules !== 'undefined' && ChessRules.getChessStatus) ? ChessRules.getChessStatus() : '';
+          const done = _cst === 'checkmate' || _cst === 'stalemate';
           const on = currentViewId === 18 && gameMode === 'chess' && done;
           if ((homeMenuBtn.style.display !== 'none') !== on) homeMenuBtn.style.display = on ? '' : 'none'; }
         if (_mr.open) return;
