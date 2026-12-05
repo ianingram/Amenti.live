@@ -7863,6 +7863,14 @@ raceMenuBtn.style.cssText = 'font-weight: bold; display: none;';
 raceMenuBtn.addEventListener('click', (e) => { e.stopPropagation(); if (typeof _mrOpen === 'function') _mrOpen(); });
 menuHeader.appendChild(raceMenuBtn);
 
+const homeMenuBtn = document.createElement('button');
+homeMenuBtn.className = 'hud-btn';
+homeMenuBtn.textContent = '⬆ Fly back to the airship';
+homeMenuBtn.title = 'The game is over: take a surviving ship back up to the Amenti Studios airship and dock in her hangar';
+homeMenuBtn.style.cssText = 'font-weight: bold; display: none;';
+homeMenuBtn.addEventListener('click', (e) => { e.stopPropagation(); if (typeof _mrHangar === 'function') _mrHangar(); });
+menuHeader.appendChild(homeMenuBtn);
+
 const menuSep4 = document.createElement('span');
 menuSep4.textContent = '/';
 menuSep4.style.cssText = 'opacity: 0.5; padding: 0 2px;';
@@ -24050,6 +24058,32 @@ function _mrOpen() {
     _mr.el = el; _mr.open = true;
     console.log('[game01] Moon Racer: ' + mine.n + ' races ' + rivals.length + ' (' + rivals.map(r => r.n).join(', ') + ')');
 }
+// (4 Dec 2026) And when the game is over, win or lose, you can fly back to the airship instead. Same frame, same
+// way home, but the hangar rather than the Cape ring, and what it carries is YOUR surviving back row, not the other
+// side's: those are the craft waiting on the apron. Lose your queen in the game and the Streamliner is not there.
+// Pawns do not fly — the fleet is one craft per back-row piece — and a promoted pawn is a back-row piece again.
+const _MR_HANGAR = 'https://ianingram.github.io/moon-racer/hangar.html';
+function _mrHangar() {
+    if (_mr.open || gameMode !== 'chess') return;
+    const b = (typeof getBoardState === 'function' && getBoardState()) || [], side = _mrSide(), fleet = [];
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { const q = b[r] && b[r][c];
+        if (q && q.type !== 'p' && q.color === side) fleet.push({ p: q.type }); }
+    if (!fleet.length) fleet.push({ p: 'k' });                       // she always has her king
+    const t = (typeof turn !== 'undefined') ? turn : 'w';
+    const st = (typeof status !== 'undefined') ? status : '';
+    const winner = st === 'checkmate' ? (t === 'w' ? 'b' : 'w') : st === 'win-w' ? 'w' : st === 'win-b' ? 'b' : null;
+    const won = winner ? (winner === side ? '1' : '0') : 'draw';
+    const url = _MR_HANGAR + '?from=amenti&fleet=' + encodeURIComponent(JSON.stringify(fleet)) + '&won=' + won + '&side=' + side;
+    const el = document.createElement('div');
+    el.style.cssText = 'position:fixed;inset:0;z-index:2147483646;background:#05070d';
+    const f = document.createElement('iframe');
+    f.src = url; f.title = 'Moon Racer — back aboard the airship'; f.allow = 'autoplay; fullscreen';
+    f.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0';
+    f.addEventListener('load', () => { try { f.focus(); } catch (e) {} });
+    el.appendChild(f); document.documentElement.appendChild(el);
+    _mr.el = el; _mr.open = true;
+    console.log('[game01] Moon Racer: back aboard, ' + fleet.length + ' ship(s) on the apron (' + fleet.map(q => q.p).join(',') + '), won=' + won);
+}
 function _mrClose() {
     if (!_mr.el) return;
     _mr.el.remove(); _mr.el = null; _mr.open = false;
@@ -33293,6 +33327,9 @@ function animate() {
 
         // V18: the race button shows on the sky board; while a race is flown, game01 (and the fleet with it) rests
         { const on = currentViewId === 18 && gameMode === 'chess'; if ((raceMenuBtn.style.display !== 'none') !== on) { raceMenuBtn.style.display = raceMenuSep.style.display = on ? '' : 'none'; } }
+        { const done = status === 'checkmate' || status === 'stalemate' || status === 'win-w' || status === 'win-b';
+          const on = currentViewId === 18 && gameMode === 'chess' && done;
+          if ((homeMenuBtn.style.display !== 'none') !== on) homeMenuBtn.style.display = on ? '' : 'none'; }
         if (_mr.open) return;
         // V15: the fleet page draws the scene, so game01's own sky, planets and scenery rest while it does.
         const _v15Quiet = _isFleetView(currentViewId) && _v15.live;
