@@ -8,8 +8,8 @@ window.FLEET_MANIFEST = {
     "mirror": "ianingram/Fleet-Documents",
     "domain": "amenti.ai",
     "law": "The truth lives in the ship. The documents are a reflection. You cannot correct a ship by painting the mirror.",
-    "merged": "2026-11-30T03:06:44.432Z",
-    "reading": "2026-11-30T03:06:44.306Z",
+    "merged": "2026-12-05T03:11:35.036Z",
+    "reading": "2026-12-05T03:11:34.944Z",
     "scanner": "tools/scan.js",
     "semantics": "2026.07",
     "note": "THE RECONCILIATION. Claims from fleet-semantics.js, reading from fleet-structure.json. NOTHING HERE WAS TYPED BY HAND. If a pane disagrees with this file, the pane is broken."
@@ -467,7 +467,7 @@ window.FLEET_MANIFEST = {
       "stamp": "UNPROVEN",
       "subject": "ATLANTICA",
       "claim": "fires daily",
-      "reading": "MISSED 9 of the last 14 days",
+      "reading": "MISSED 10 of the last 14 days",
       "note": "The tube is loaded and the schedule is set. It simply did not fire."
     },
     {
@@ -486,48 +486,78 @@ window.FLEET_MANIFEST = {
     }
   ],
   "dispatch": {
-    "at": "2026-11-29T20:34:57.962Z",
+    "at": "2026-12-04T20:53:56.497Z",
     "by": "probes/probe-ordnance.mjs",
     "hold": {
-      "count": 298,
+      "count": 308,
       "prefixes": {
-        "atlantica:": 133,
+        "atlantica:": 139,
         "dailyplanet:": 20,
-        "idx:": 1,
-        "watch:": 138,
+        "watch:": 143,
         "week:": 6
       }
     },
-    "today": "2026-11-29",
+    "today": "2026-12-04",
     "thisWeek": "2026-11-29",
     "note": "THE FIRING LOG. What the fleet has actually published, read from the Worker's own KV. A schedule that nobody checks is a promise nobody keeps.",
     "tubes": {
       "ATLANTICA": {
         "id": "ATLANTICA",
         "cadence": "daily",
-        "status": "OK",
-        "fired": 120,
+        "status": "WARN",
+        "fired": 126,
         "last": {
-          "date": "2026-11-29",
-          "figure": "edward-gibbon"
+          "date": "2026-12-01",
+          "figure": "plato"
         },
-        "lastAgeDays": 0,
+        "lastAgeDays": 3,
         "missedLast14": [
+          "2026-12-03",
+          "2026-12-02",
+          "2026-11-30",
           "2026-11-28",
           "2026-11-26",
           "2026-11-25",
           "2026-11-23",
           "2026-11-22",
           "2026-11-21",
-          "2026-11-20",
-          "2026-11-19",
-          "2026-11-18"
+          "2026-11-20"
         ],
         "recent": [
+          {
+            "figure": "plato",
+            "date": "2026-12-01",
+            "key": "atlantica:plato:2026-12-01"
+          },
+          {
+            "figure": "bram-stoker",
+            "date": "2026-11-29",
+            "key": "atlantica:bram-stoker:2026-11-29"
+          },
+          {
+            "figure": "diego-velazquez",
+            "date": "2026-11-29",
+            "key": "atlantica:diego-velazquez:2026-11-29"
+          },
           {
             "figure": "edward-gibbon",
             "date": "2026-11-29",
             "key": "atlantica:edward-gibbon:2026-11-29"
+          },
+          {
+            "figure": "louis-pasteur",
+            "date": "2026-11-29",
+            "key": "atlantica:louis-pasteur:2026-11-29"
+          },
+          {
+            "figure": "marcel-proust",
+            "date": "2026-11-29",
+            "key": "atlantica:marcel-proust:2026-11-29"
+          },
+          {
+            "figure": "saint-nicholas",
+            "date": "2026-11-29",
+            "key": "atlantica:saint-nicholas:2026-11-29"
           },
           {
             "figure": "david-hume",
@@ -563,39 +593,9 @@ window.FLEET_MANIFEST = {
             "figure": "musashi",
             "date": "2026-11-15",
             "key": "atlantica:musashi:2026-11-15"
-          },
-          {
-            "figure": "empress-elisabeth-of-austria",
-            "date": "2026-11-11",
-            "key": "atlantica:empress-elisabeth-of-austria:2026-11-11"
-          },
-          {
-            "figure": "shaka",
-            "date": "2026-11-11",
-            "key": "atlantica:shaka:2026-11-11"
-          },
-          {
-            "figure": "friedrich-engels",
-            "date": "2026-10-26",
-            "key": "atlantica:friedrich-engels:2026-10-26"
-          },
-          {
-            "figure": "marcus-aurelius",
-            "date": "2026-10-20",
-            "key": "atlantica:marcus-aurelius:2026-10-20"
-          },
-          {
-            "figure": "steven-spielberg",
-            "date": "2026-10-20",
-            "key": "atlantica:steven-spielberg:2026-10-20"
-          },
-          {
-            "figure": "sun-tzu",
-            "date": "2026-10-18",
-            "key": "atlantica:sun-tzu:2026-10-18"
           }
         ],
-        "note": "120 dispatch(es) in the hold · last 2026-11-29 (edward-gibbon) · MISSED 9 of the last 14 days"
+        "note": "126 dispatch(es) in the hold · last 2026-12-01 (plato) · MISSED 10 of the last 14 days"
       },
       "THE WEEK": {
         "id": "THE WEEK",
@@ -638,7 +638,7 @@ window.FLEET_MANIFEST = {
         "status": "WARN",
         "fired": 20,
         "last": "2026-11-08",
-        "lastAgeDays": 21,
+        "lastAgeDays": 26,
         "recent": [
           "dailyplanet:anubis:2026-11-08",
           "dailyplanet:caesar:rubicon-letter-reading-caesar-s-real-words",
@@ -688,8 +688,8 @@ window.FLEET_MANIFEST = {
       "stamps": [
         "CONFIRMED"
       ],
-      "bytes": 550435,
-      "sha256": "269d42b13dd312a6",
+      "bytes": 551100,
+      "sha256": "497d6c2ca5a79c96",
       "declares": [
         "AMENTI_CHARS",
         "AMENTI_ERAS",
@@ -1211,7 +1211,7 @@ window.FLEET_MANIFEST = {
       "note": "Hard caps, a spend meter and a rate limiter, wired into the Worker. 27 attacks repelled. The wall sits IN FRONT of the money: a megabyte 413s and Gemini is never called.",
       "stamp": "CONFIRMED",
       "patrol": {
-        "at": "2026-11-29T20:34:55.978Z",
+        "at": "2026-12-04T20:53:54.714Z",
         "status": "OK",
         "note": "a normal chunk still speaks (200) · 10,000 chars REFUSED by the wall (text_too_long)"
       }
@@ -1229,7 +1229,7 @@ window.FLEET_MANIFEST = {
       "note": "READ AND JUDGED SOUND BY HAND: the answer keys never leave the Worker, the session is HMAC-signed, the clock is server-authoritative, minting is idempotent per (user, topic, question). ONE SOFT SPOT: /readaloud/complete TRUSTS the client's coverage number — bounded by a decaying curve and a verified identity, so low severity. BUT A HAND-READING IS NOT A PROBE. This is UNPROVEN until an instrument exists.",
       "stamp": "CONFIRMED",
       "patrol": {
-        "at": "2026-11-29T20:34:55.978Z",
+        "at": "2026-12-04T20:53:54.714Z",
         "status": "OK",
         "note": "/quiz/start returns no answer key · /quiz/submit refused a forged session (401)"
       }
@@ -1247,7 +1247,7 @@ window.FLEET_MANIFEST = {
       "note": "THIS SHOWED GREEN FOR MONTHS WITH NOTHING BEHIND IT. The tick was a memory of a manual check. It may well be true. NOBODY HAS LOOKED. It stays red until an instrument does.",
       "stamp": "CONFIRMED",
       "patrol": {
-        "at": "2026-11-29T20:34:55.978Z",
+        "at": "2026-12-04T20:53:54.714Z",
         "status": "OK",
         "note": "the anon key can neither READ nor WRITE the sealed tables: subscribers: sealed (401) · emerald_balance: sealed (200, 0 rows) · argument_reports: sealed (200, 0 rows) · subscribers: WRITE-SEALED (401)"
       }
@@ -1278,7 +1278,7 @@ window.FLEET_MANIFEST = {
       "note": "The canonical passage (sha 27e9c5af, LOCKED) fired through recital/320 and gabriel/700. 6/6 HIT = the model string, the voice, the style string and BOTH chunkers are unchanged. A MISS is not a drift in the documents — IT IS THE ARCHIVE FORKING, LIVE. THE MISS PATTERN IS THE DIAGNOSIS: all six = the model or the register; the four 320s = the recital chunker; the two 700s = Page2; one measure = splitSentences or plainText.",
       "stamp": "CONFIRMED",
       "patrol": {
-        "at": "2026-11-29T20:34:55.978Z",
+        "at": "2026-12-04T20:53:54.714Z",
         "status": "OK",
         "note": "6/6 HIT · 0 renders · $0.00 · passage 27e9c5afcdc4 · the model string, the voice, the style string and BOTH chunkers are unchanged"
       }

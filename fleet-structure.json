@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-11-30T03:06:44.306Z",
+    "generated": "2026-12-05T03:11:34.944Z",
     "scanner": "tools/scan.js",
     "root": "/home/runner/work/Amenti.live/Amenti.live",
     "note": "OBSERVED. Nothing here was typed by a human. If it disagrees with a document, THE DOCUMENT IS WRONG."
@@ -30,8 +30,8 @@
     },
     {
       "file": "Page1.html",
-      "bytes": 550435,
-      "sha256": "269d42b13dd312a6",
+      "bytes": 551100,
+      "sha256": "497d6c2ca5a79c96",
       "type": "html",
       "declares": [
         "AMENTI_CHARS",
@@ -125,31 +125,31 @@
         },
         {
           "file": "amenti-vallhalla-signup.js",
-          "line": 8338
+          "line": 8336
         },
         {
           "file": "amenti-flourish.js",
-          "line": 8339
+          "line": 8337
         },
         {
           "file": "amenti-mascot.js",
-          "line": 8340
+          "line": 8338
         },
         {
           "file": "amenti-profile.js",
-          "line": 8341
+          "line": 8339
         },
         {
           "file": "amenti-art-photo.js",
-          "line": 8349
+          "line": 8347
         },
         {
           "file": "amenti-art-3.js",
-          "line": 8363
+          "line": 8361
         },
         {
           "file": "amenti-dispatch-art.js",
-          "line": 8797
+          "line": 8795
         }
       ],
       "calls": [
@@ -1608,8 +1608,8 @@
     },
     {
       "file": "fleet-manifest.js",
-      "bytes": 55754,
-      "sha256": "173f4ff5b67ccc5b",
+      "bytes": 55783,
+      "sha256": "3e6d7967ac19afaa",
       "type": "js",
       "declares": [
         "FLEET_MANIFEST"
@@ -1618,25 +1618,25 @@
       "calls": [
         {
           "global": "Amenti.chat",
-          "line": 1331,
-          "when": "toplevel",
-          "own": false
-        },
-        {
-          "global": "Amenti.listen",
           "line": 1332,
           "when": "toplevel",
           "own": false
         },
         {
-          "global": "Amenti.voice",
+          "global": "Amenti.listen",
           "line": 1333,
           "when": "toplevel",
           "own": false
         },
         {
-          "global": "Amenti.doctrine",
+          "global": "Amenti.voice",
           "line": 1334,
+          "when": "toplevel",
+          "own": false
+        },
+        {
+          "global": "Amenti.doctrine",
+          "line": 1335,
           "when": "toplevel",
           "own": false
         }
