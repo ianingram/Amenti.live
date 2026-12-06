@@ -8,8 +8,8 @@ window.FLEET_MANIFEST = {
     "mirror": "ianingram/Fleet-Documents",
     "domain": "amenti.ai",
     "law": "The truth lives in the ship. The documents are a reflection. You cannot correct a ship by painting the mirror.",
-    "merged": "2026-12-05T03:45:14.296Z",
-    "reading": "2026-12-05T03:45:14.191Z",
+    "merged": "2026-12-06T03:32:12.547Z",
+    "reading": "2026-12-06T03:32:12.463Z",
     "scanner": "tools/scan.js",
     "semantics": "2026.07",
     "note": "THE RECONCILIATION. Claims from fleet-semantics.js, reading from fleet-structure.json. NOTHING HERE WAS TYPED BY HAND. If a pane disagrees with this file, the pane is broken."
@@ -486,32 +486,33 @@ window.FLEET_MANIFEST = {
     }
   ],
   "dispatch": {
-    "at": "2026-12-04T20:53:56.497Z",
+    "at": "2026-12-05T20:33:00.550Z",
     "by": "probes/probe-ordnance.mjs",
     "hold": {
-      "count": 308,
+      "count": 310,
       "prefixes": {
-        "atlantica:": 139,
+        "atlantica:": 140,
         "dailyplanet:": 20,
-        "watch:": 143,
+        "watch:": 144,
         "week:": 6
       }
     },
-    "today": "2026-12-04",
+    "today": "2026-12-05",
     "thisWeek": "2026-11-29",
     "note": "THE FIRING LOG. What the fleet has actually published, read from the Worker's own KV. A schedule that nobody checks is a promise nobody keeps.",
     "tubes": {
       "ATLANTICA": {
         "id": "ATLANTICA",
         "cadence": "daily",
-        "status": "WARN",
-        "fired": 126,
+        "status": "OK",
+        "fired": 127,
         "last": {
-          "date": "2026-12-01",
-          "figure": "plato"
+          "date": "2026-12-05",
+          "figure": "hirohito"
         },
-        "lastAgeDays": 3,
+        "lastAgeDays": 0,
         "missedLast14": [
+          "2026-12-04",
           "2026-12-03",
           "2026-12-02",
           "2026-11-30",
@@ -520,10 +521,14 @@ window.FLEET_MANIFEST = {
           "2026-11-25",
           "2026-11-23",
           "2026-11-22",
-          "2026-11-21",
-          "2026-11-20"
+          "2026-11-21"
         ],
         "recent": [
+          {
+            "figure": "hirohito",
+            "date": "2026-12-05",
+            "key": "atlantica:hirohito:2026-12-05"
+          },
           {
             "figure": "plato",
             "date": "2026-12-01",
@@ -588,14 +593,9 @@ window.FLEET_MANIFEST = {
             "figure": "musashi",
             "date": "2026-11-16",
             "key": "atlantica:musashi:2026-11-16"
-          },
-          {
-            "figure": "musashi",
-            "date": "2026-11-15",
-            "key": "atlantica:musashi:2026-11-15"
           }
         ],
-        "note": "126 dispatch(es) in the hold · last 2026-12-01 (plato) · MISSED 10 of the last 14 days"
+        "note": "127 dispatch(es) in the hold · last 2026-12-05 (hirohito) · MISSED 10 of the last 14 days"
       },
       "THE WEEK": {
         "id": "THE WEEK",
@@ -638,7 +638,7 @@ window.FLEET_MANIFEST = {
         "status": "WARN",
         "fired": 20,
         "last": "2026-11-08",
-        "lastAgeDays": 26,
+        "lastAgeDays": 27,
         "recent": [
           "dailyplanet:anubis:2026-11-08",
           "dailyplanet:caesar:rubicon-letter-reading-caesar-s-real-words",
@@ -854,8 +854,8 @@ window.FLEET_MANIFEST = {
       "stamps": [
         "CONFIRMED"
       ],
-      "bytes": 1640758,
-      "sha256": "a6793e06cbcc41a4",
+      "bytes": 1641066,
+      "sha256": "1488ba53044dc74f",
       "declares": [
         "AppNames",
         "__v15",
@@ -1211,7 +1211,7 @@ window.FLEET_MANIFEST = {
       "note": "Hard caps, a spend meter and a rate limiter, wired into the Worker. 27 attacks repelled. The wall sits IN FRONT of the money: a megabyte 413s and Gemini is never called.",
       "stamp": "CONFIRMED",
       "patrol": {
-        "at": "2026-12-04T20:53:54.714Z",
+        "at": "2026-12-05T20:32:59.087Z",
         "status": "OK",
         "note": "a normal chunk still speaks (200) · 10,000 chars REFUSED by the wall (text_too_long)"
       }
@@ -1229,7 +1229,7 @@ window.FLEET_MANIFEST = {
       "note": "READ AND JUDGED SOUND BY HAND: the answer keys never leave the Worker, the session is HMAC-signed, the clock is server-authoritative, minting is idempotent per (user, topic, question). ONE SOFT SPOT: /readaloud/complete TRUSTS the client's coverage number — bounded by a decaying curve and a verified identity, so low severity. BUT A HAND-READING IS NOT A PROBE. This is UNPROVEN until an instrument exists.",
       "stamp": "CONFIRMED",
       "patrol": {
-        "at": "2026-12-04T20:53:54.714Z",
+        "at": "2026-12-05T20:32:59.087Z",
         "status": "OK",
         "note": "/quiz/start returns no answer key · /quiz/submit refused a forged session (401)"
       }
@@ -1247,7 +1247,7 @@ window.FLEET_MANIFEST = {
       "note": "THIS SHOWED GREEN FOR MONTHS WITH NOTHING BEHIND IT. The tick was a memory of a manual check. It may well be true. NOBODY HAS LOOKED. It stays red until an instrument does.",
       "stamp": "CONFIRMED",
       "patrol": {
-        "at": "2026-12-04T20:53:54.714Z",
+        "at": "2026-12-05T20:32:59.087Z",
         "status": "OK",
         "note": "the anon key can neither READ nor WRITE the sealed tables: subscribers: sealed (401) · emerald_balance: sealed (200, 0 rows) · argument_reports: sealed (200, 0 rows) · subscribers: WRITE-SEALED (401)"
       }
@@ -1278,7 +1278,7 @@ window.FLEET_MANIFEST = {
       "note": "The canonical passage (sha 27e9c5af, LOCKED) fired through recital/320 and gabriel/700. 6/6 HIT = the model string, the voice, the style string and BOTH chunkers are unchanged. A MISS is not a drift in the documents — IT IS THE ARCHIVE FORKING, LIVE. THE MISS PATTERN IS THE DIAGNOSIS: all six = the model or the register; the four 320s = the recital chunker; the two 700s = Page2; one measure = splitSentences or plainText.",
       "stamp": "CONFIRMED",
       "patrol": {
-        "at": "2026-12-04T20:53:54.714Z",
+        "at": "2026-12-05T20:32:59.087Z",
         "status": "OK",
         "note": "6/6 HIT · 0 renders · $0.00 · passage 27e9c5afcdc4 · the model string, the voice, the style string and BOTH chunkers are unchanged"
       }
