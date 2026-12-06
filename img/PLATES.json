@@ -1,6 +1,6 @@
 {
   "deck": "Amenti",
-  "generated": "2026-11-18T08:02:57.317Z",
+  "generated": "2026-12-06T03:32:24.416Z",
   "generator": "tools/plates.js",
   "variants": {
     "card": {
@@ -44,7 +44,7 @@
     "scenes": 1,
     "sceneFiles": 2,
     "figuresWithScenes": 1,
-    "rosterKnown": 2045,
+    "rosterKnown": 2050,
     "rosterColumn": "full name",
     "scenesResolvedByRosterAlone": 0,
     "byVariant": {
