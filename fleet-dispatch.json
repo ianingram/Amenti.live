@@ -1,12 +1,12 @@
 {
-  "at": "2026-12-10T03:08:38.929Z",
+  "at": "2026-12-10T22:51:55.416Z",
   "by": "probes/probe-ordnance.mjs",
   "hold": {
-    "count": 318,
+    "count": 319,
     "prefixes": {
       "atlantica:": 140,
       "dailyplanet:": 20,
-      "watch:": 152,
+      "watch:": 153,
       "week:": 6
     }
   },
