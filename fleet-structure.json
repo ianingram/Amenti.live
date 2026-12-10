@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-10T06:05:26.083Z",
+    "generated": "2026-12-10T06:44:42.727Z",
     "scanner": "tools/scan.js",
     "root": "/home/runner/work/Amenti.live/Amenti.live",
     "note": "OBSERVED. Nothing here was typed by a human. If it disagrees with a document, THE DOCUMENT IS WRONG."
@@ -1609,7 +1609,7 @@
     {
       "file": "fleet-manifest.js",
       "bytes": 55752,
-      "sha256": "82bb1aff6e830a7b",
+      "sha256": "416b8b8bac549ba4",
       "type": "js",
       "declares": [
         "FLEET_MANIFEST"
