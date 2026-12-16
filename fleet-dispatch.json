@@ -1,10 +1,10 @@
 {
-  "at": "2026-12-16T08:37:17.489Z",
+  "at": "2026-12-16T21:07:06.768Z",
   "by": "probes/probe-ordnance.mjs",
   "hold": {
-    "count": 329,
+    "count": 330,
     "prefixes": {
-      "atlantica:": 141,
+      "atlantica:": 142,
       "dailyplanet:": 20,
       "watch:": 162,
       "week:": 6
@@ -18,12 +18,12 @@
       "id": "ATLANTICA",
       "cadence": "daily",
       "status": "OK",
-      "fired": 128,
+      "fired": 129,
       "last": {
-        "date": "2026-12-15",
-        "figure": "helen-keller"
+        "date": "2026-12-16",
+        "figure": "angela-merkel"
       },
-      "lastAgeDays": 1,
+      "lastAgeDays": 0,
       "missedLast14": [
         "2026-12-14",
         "2026-12-13",
@@ -39,6 +39,11 @@
         "2026-12-02"
       ],
       "recent": [
+        {
+          "figure": "angela-merkel",
+          "date": "2026-12-16",
+          "key": "atlantica:angela-merkel:2026-12-16"
+        },
         {
           "figure": "helen-keller",
           "date": "2026-12-15",
@@ -103,14 +108,9 @@
           "figure": "rosa-parks",
           "date": "2026-11-17",
           "key": "atlantica:rosa-parks:2026-11-17"
-        },
-        {
-          "figure": "saladin",
-          "date": "2026-11-17",
-          "key": "atlantica:saladin:2026-11-17"
         }
       ],
-      "note": "128 dispatch(es) in the hold · last 2026-12-15 (helen-keller) · MISSED 12 of the last 14 days"
+      "note": "129 dispatch(es) in the hold · last 2026-12-16 (angela-merkel) · MISSED 12 of the last 14 days"
     },
     "THE WEEK": {
       "id": "THE WEEK",
