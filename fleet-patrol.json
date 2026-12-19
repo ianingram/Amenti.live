@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-19T12:15:59.618Z",
+  "at": "2026-12-19T17:11:35.971Z",
   "by": "probes/probe-watches.mjs",
   "note": "THE READING for the watches. merge.js reads this. If it is stale or absent, the watch is UNPROVEN — amber — no matter that the probe file exists. A probe that has never run is a prayer.",
   "watches": {
