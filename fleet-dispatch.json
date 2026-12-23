@@ -1,10 +1,10 @@
 {
-  "at": "2026-12-23T13:53:29.498Z",
+  "at": "2026-12-23T23:00:18.824Z",
   "by": "probes/probe-ordnance.mjs",
   "hold": {
-    "count": 348,
+    "count": 349,
     "prefixes": {
-      "atlantica:": 142,
+      "atlantica:": 143,
       "dailyplanet:": 20,
       "watch:": 180,
       "week:": 6
@@ -17,13 +17,13 @@
     "ATLANTICA": {
       "id": "ATLANTICA",
       "cadence": "daily",
-      "status": "WARN",
-      "fired": 129,
+      "status": "OK",
+      "fired": 130,
       "last": {
-        "date": "2026-12-16",
-        "figure": "angela-merkel"
+        "date": "2026-12-23",
+        "figure": "jean-auguste-ingres"
       },
-      "lastAgeDays": 7,
+      "lastAgeDays": 0,
       "missedLast14": [
         "2026-12-22",
         "2026-12-21",
@@ -39,6 +39,11 @@
         "2026-12-09"
       ],
       "recent": [
+        {
+          "figure": "jean-auguste-ingres",
+          "date": "2026-12-23",
+          "key": "atlantica:jean-auguste-ingres:2026-12-23"
+        },
         {
           "figure": "angela-merkel",
           "date": "2026-12-16",
@@ -103,14 +108,9 @@
           "figure": "oliver-cromwell",
           "date": "2026-11-24",
           "key": "atlantica:oliver-cromwell:2026-11-24"
-        },
-        {
-          "figure": "rosa-parks",
-          "date": "2026-11-17",
-          "key": "atlantica:rosa-parks:2026-11-17"
         }
       ],
-      "note": "129 dispatch(es) in the hold · last 2026-12-16 (angela-merkel) · MISSED 12 of the last 14 days"
+      "note": "130 dispatch(es) in the hold · last 2026-12-23 (jean-auguste-ingres) · MISSED 12 of the last 14 days"
     },
     "THE WEEK": {
       "id": "THE WEEK",
