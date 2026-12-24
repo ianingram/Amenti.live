@@ -1,16 +1,16 @@
 {
-  "at": "2026-12-23T23:00:18.824Z",
+  "at": "2026-12-24T06:10:55.692Z",
   "by": "probes/probe-ordnance.mjs",
   "hold": {
-    "count": 349,
+    "count": 351,
     "prefixes": {
       "atlantica:": 143,
       "dailyplanet:": 20,
-      "watch:": 180,
+      "watch:": 182,
       "week:": 6
     }
   },
-  "today": "2026-12-23",
+  "today": "2026-12-24",
   "thisWeek": "2026-12-20",
   "note": "THE FIRING LOG. What the fleet has actually published, read from the Worker's own KV. A schedule that nobody checks is a promise nobody keeps.",
   "tubes": {
@@ -23,7 +23,7 @@
         "date": "2026-12-23",
         "figure": "jean-auguste-ingres"
       },
-      "lastAgeDays": 0,
+      "lastAgeDays": 1,
       "missedLast14": [
         "2026-12-22",
         "2026-12-21",
@@ -35,8 +35,7 @@
         "2026-12-13",
         "2026-12-12",
         "2026-12-11",
-        "2026-12-10",
-        "2026-12-09"
+        "2026-12-10"
       ],
       "recent": [
         {
@@ -110,7 +109,7 @@
           "key": "atlantica:oliver-cromwell:2026-11-24"
         }
       ],
-      "note": "130 dispatch(es) in the hold · last 2026-12-23 (jean-auguste-ingres) · MISSED 12 of the last 14 days"
+      "note": "130 dispatch(es) in the hold · last 2026-12-23 (jean-auguste-ingres) · MISSED 11 of the last 14 days"
     },
     "THE WEEK": {
       "id": "THE WEEK",
@@ -153,7 +152,7 @@
       "status": "WARN",
       "fired": 20,
       "last": "2026-11-08",
-      "lastAgeDays": 45,
+      "lastAgeDays": 46,
       "recent": [
         "dailyplanet:anubis:2026-11-08",
         "dailyplanet:caesar:rubicon-letter-reading-caesar-s-real-words",
