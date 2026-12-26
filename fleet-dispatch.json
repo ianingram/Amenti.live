@@ -1,16 +1,16 @@
 {
-  "at": "2026-12-25T22:58:41.283Z",
+  "at": "2026-12-26T05:57:50.951Z",
   "by": "probes/probe-ordnance.mjs",
   "hold": {
-    "count": 353,
+    "count": 357,
     "prefixes": {
-      "atlantica:": 143,
+      "atlantica:": 145,
       "dailyplanet:": 20,
-      "watch:": 184,
+      "watch:": 186,
       "week:": 6
     }
   },
-  "today": "2026-12-25",
+  "today": "2026-12-26",
   "thisWeek": "2026-12-20",
   "note": "THE FIRING LOG. What the fleet has actually published, read from the Worker's own KV. A schedule that nobody checks is a promise nobody keeps.",
   "tubes": {
@@ -18,13 +18,14 @@
       "id": "ATLANTICA",
       "cadence": "daily",
       "status": "OK",
-      "fired": 130,
+      "fired": 132,
       "last": {
-        "date": "2026-12-23",
-        "figure": "jean-auguste-ingres"
+        "date": "2026-12-26",
+        "figure": "hannibal"
       },
-      "lastAgeDays": 2,
+      "lastAgeDays": 0,
       "missedLast14": [
+        "2026-12-25",
         "2026-12-24",
         "2026-12-22",
         "2026-12-21",
@@ -34,10 +35,19 @@
         "2026-12-17",
         "2026-12-14",
         "2026-12-13",
-        "2026-12-12",
-        "2026-12-11"
+        "2026-12-12"
       ],
       "recent": [
+        {
+          "figure": "hannibal",
+          "date": "2026-12-26",
+          "key": "atlantica:hannibal:2026-12-26"
+        },
+        {
+          "figure": "neil-armstrong",
+          "date": "2026-12-26",
+          "key": "atlantica:neil-armstrong:2026-12-26"
+        },
         {
           "figure": "jean-auguste-ingres",
           "date": "2026-12-23",
@@ -97,19 +107,9 @@
           "figure": "david-hume",
           "date": "2026-11-27",
           "key": "atlantica:david-hume:2026-11-27"
-        },
-        {
-          "figure": "alfred-hitchcock",
-          "date": "2026-11-24",
-          "key": "atlantica:alfred-hitchcock:2026-11-24"
-        },
-        {
-          "figure": "oliver-cromwell",
-          "date": "2026-11-24",
-          "key": "atlantica:oliver-cromwell:2026-11-24"
         }
       ],
-      "note": "130 dispatch(es) in the hold · last 2026-12-23 (jean-auguste-ingres) · MISSED 11 of the last 14 days"
+      "note": "132 dispatch(es) in the hold · last 2026-12-26 (hannibal) · MISSED 11 of the last 14 days"
     },
     "THE WEEK": {
       "id": "THE WEEK",
@@ -152,7 +152,7 @@
       "status": "WARN",
       "fired": 20,
       "last": "2026-11-08",
-      "lastAgeDays": 47,
+      "lastAgeDays": 48,
       "recent": [
         "dailyplanet:anubis:2026-11-08",
         "dailyplanet:caesar:rubicon-letter-reading-caesar-s-real-words",
