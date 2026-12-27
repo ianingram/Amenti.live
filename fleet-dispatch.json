@@ -1,10 +1,10 @@
 {
-  "at": "2026-12-27T13:24:29.256Z",
+  "at": "2026-12-27T22:19:55.962Z",
   "by": "probes/probe-ordnance.mjs",
   "hold": {
-    "count": 359,
+    "count": 360,
     "prefixes": {
-      "atlantica:": 145,
+      "atlantica:": 146,
       "dailyplanet:": 20,
       "watch:": 188,
       "week:": 6
@@ -18,12 +18,12 @@
       "id": "ATLANTICA",
       "cadence": "daily",
       "status": "OK",
-      "fired": 132,
+      "fired": 133,
       "last": {
-        "date": "2026-12-26",
-        "figure": "hannibal"
+        "date": "2026-12-27",
+        "figure": "john-wilkes-booth"
       },
-      "lastAgeDays": 1,
+      "lastAgeDays": 0,
       "missedLast14": [
         "2026-12-25",
         "2026-12-24",
@@ -37,6 +37,11 @@
         "2026-12-13"
       ],
       "recent": [
+        {
+          "figure": "john-wilkes-booth",
+          "date": "2026-12-27",
+          "key": "atlantica:john-wilkes-booth:2026-12-27"
+        },
         {
           "figure": "hannibal",
           "date": "2026-12-26",
@@ -101,14 +106,9 @@
           "figure": "saint-nicholas",
           "date": "2026-11-29",
           "key": "atlantica:saint-nicholas:2026-11-29"
-        },
-        {
-          "figure": "david-hume",
-          "date": "2026-11-27",
-          "key": "atlantica:david-hume:2026-11-27"
         }
       ],
-      "note": "132 dispatch(es) in the hold · last 2026-12-26 (hannibal) · MISSED 10 of the last 14 days"
+      "note": "133 dispatch(es) in the hold · last 2026-12-27 (john-wilkes-booth) · MISSED 10 of the last 14 days"
     },
     "THE WEEK": {
       "id": "THE WEEK",
