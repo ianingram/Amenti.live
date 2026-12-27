@@ -1,17 +1,17 @@
 {
-  "at": "2026-12-26T21:54:05.850Z",
+  "at": "2026-12-27T05:50:36.360Z",
   "by": "probes/probe-ordnance.mjs",
   "hold": {
-    "count": 357,
+    "count": 358,
     "prefixes": {
       "atlantica:": 145,
       "dailyplanet:": 20,
-      "watch:": 186,
+      "watch:": 187,
       "week:": 6
     }
   },
-  "today": "2026-12-26",
-  "thisWeek": "2026-12-20",
+  "today": "2026-12-27",
+  "thisWeek": "2026-12-27",
   "note": "THE FIRING LOG. What the fleet has actually published, read from the Worker's own KV. A schedule that nobody checks is a promise nobody keeps.",
   "tubes": {
     "ATLANTICA": {
@@ -23,7 +23,7 @@
         "date": "2026-12-26",
         "figure": "hannibal"
       },
-      "lastAgeDays": 0,
+      "lastAgeDays": 1,
       "missedLast14": [
         "2026-12-25",
         "2026-12-24",
@@ -34,8 +34,7 @@
         "2026-12-18",
         "2026-12-17",
         "2026-12-14",
-        "2026-12-13",
-        "2026-12-12"
+        "2026-12-13"
       ],
       "recent": [
         {
@@ -109,7 +108,7 @@
           "key": "atlantica:david-hume:2026-11-27"
         }
       ],
-      "note": "132 dispatch(es) in the hold · last 2026-12-26 (hannibal) · MISSED 11 of the last 14 days"
+      "note": "132 dispatch(es) in the hold · last 2026-12-26 (hannibal) · MISSED 10 of the last 14 days"
     },
     "THE WEEK": {
       "id": "THE WEEK",
@@ -123,7 +122,7 @@
         "privacy": "COUNTS ONLY. The load is taken by HEAD + count=exact — the request returns a number and NO ROWS. No address can reach this file, and this file is PUBLIC. A tube reports its load and its rounds fired. It does not read the names off the shells."
       },
       "fired": 0,
-      "thisWeek": "2026-12-20",
+      "thisWeek": "2026-12-27",
       "assembled": false,
       "delivered": false,
       "schedule": {
@@ -134,14 +133,14 @@
       "lastDelivery": null,
       "recent": [],
       "missedLast8": [
+        "2026-12-20",
         "2026-12-13",
         "2026-12-06",
         "2026-11-29",
         "2026-11-22",
         "2026-11-15",
         "2026-11-08",
-        "2026-11-01",
-        "2026-10-25"
+        "2026-11-01"
       ],
       "note": "NOTHING HAS EVER BEEN DELIVERED FROM THIS TUBE. 2 inbox(es) LOADED AND WAITING. THE CRON IS COMMENTED OUT — IT WILL NOT FIRE."
     },
@@ -152,7 +151,7 @@
       "status": "WARN",
       "fired": 20,
       "last": "2026-11-08",
-      "lastAgeDays": 48,
+      "lastAgeDays": 49,
       "recent": [
         "dailyplanet:anubis:2026-11-08",
         "dailyplanet:caesar:rubicon-letter-reading-caesar-s-real-words",
