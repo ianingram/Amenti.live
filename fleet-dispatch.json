@@ -1,16 +1,16 @@
 {
-  "at": "2026-12-27T22:19:55.962Z",
+  "at": "2026-12-28T06:42:51.192Z",
   "by": "probes/probe-ordnance.mjs",
   "hold": {
-    "count": 360,
+    "count": 363,
     "prefixes": {
-      "atlantica:": 146,
+      "atlantica:": 147,
       "dailyplanet:": 20,
-      "watch:": 188,
+      "watch:": 190,
       "week:": 6
     }
   },
-  "today": "2026-12-27",
+  "today": "2026-12-28",
   "thisWeek": "2026-12-27",
   "note": "THE FIRING LOG. What the fleet has actually published, read from the Worker's own KV. A schedule that nobody checks is a promise nobody keeps.",
   "tubes": {
@@ -18,10 +18,10 @@
       "id": "ATLANTICA",
       "cadence": "daily",
       "status": "OK",
-      "fired": 133,
+      "fired": 134,
       "last": {
-        "date": "2026-12-27",
-        "figure": "john-wilkes-booth"
+        "date": "2026-12-28",
+        "figure": "martin-van-buren"
       },
       "lastAgeDays": 0,
       "missedLast14": [
@@ -33,10 +33,14 @@
         "2026-12-19",
         "2026-12-18",
         "2026-12-17",
-        "2026-12-14",
-        "2026-12-13"
+        "2026-12-14"
       ],
       "recent": [
+        {
+          "figure": "martin-van-buren",
+          "date": "2026-12-28",
+          "key": "atlantica:martin-van-buren:2026-12-28"
+        },
         {
           "figure": "john-wilkes-booth",
           "date": "2026-12-27",
@@ -101,14 +105,9 @@
           "figure": "marcel-proust",
           "date": "2026-11-29",
           "key": "atlantica:marcel-proust:2026-11-29"
-        },
-        {
-          "figure": "saint-nicholas",
-          "date": "2026-11-29",
-          "key": "atlantica:saint-nicholas:2026-11-29"
         }
       ],
-      "note": "133 dispatch(es) in the hold · last 2026-12-27 (john-wilkes-booth) · MISSED 10 of the last 14 days"
+      "note": "134 dispatch(es) in the hold · last 2026-12-28 (martin-van-buren) · MISSED 9 of the last 14 days"
     },
     "THE WEEK": {
       "id": "THE WEEK",
@@ -151,7 +150,7 @@
       "status": "WARN",
       "fired": 20,
       "last": "2026-11-08",
-      "lastAgeDays": 49,
+      "lastAgeDays": 50,
       "recent": [
         "dailyplanet:anubis:2026-11-08",
         "dailyplanet:caesar:rubicon-letter-reading-caesar-s-real-words",
