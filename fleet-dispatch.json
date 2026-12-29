@@ -1,10 +1,10 @@
 {
-  "at": "2026-12-29T07:13:24.382Z",
+  "at": "2026-12-29T20:00:08.502Z",
   "by": "probes/probe-ordnance.mjs",
   "hold": {
-    "count": 367,
+    "count": 368,
     "prefixes": {
-      "atlantica:": 149,
+      "atlantica:": 150,
       "dailyplanet:": 20,
       "watch:": 192,
       "week:": 6
@@ -18,10 +18,10 @@
       "id": "ATLANTICA",
       "cadence": "daily",
       "status": "OK",
-      "fired": 136,
+      "fired": 137,
       "last": {
         "date": "2026-12-29",
-        "figure": "sun-tzu"
+        "figure": "serena-williams"
       },
       "lastAgeDays": 0,
       "missedLast14": [
@@ -35,6 +35,11 @@
         "2026-12-17"
       ],
       "recent": [
+        {
+          "figure": "serena-williams",
+          "date": "2026-12-29",
+          "key": "atlantica:serena-williams:2026-12-29"
+        },
         {
           "figure": "sun-tzu",
           "date": "2026-12-29",
@@ -99,14 +104,9 @@
           "figure": "diego-velazquez",
           "date": "2026-11-29",
           "key": "atlantica:diego-velazquez:2026-11-29"
-        },
-        {
-          "figure": "edward-gibbon",
-          "date": "2026-11-29",
-          "key": "atlantica:edward-gibbon:2026-11-29"
         }
       ],
-      "note": "136 dispatch(es) in the hold · last 2026-12-29 (sun-tzu) · MISSED 8 of the last 14 days"
+      "note": "137 dispatch(es) in the hold · last 2026-12-29 (serena-williams) · MISSED 8 of the last 14 days"
     },
     "THE WEEK": {
       "id": "THE WEEK",
