@@ -1,16 +1,16 @@
 {
-  "at": "2026-12-29T20:00:08.502Z",
+  "at": "2026-12-30T06:35:09.381Z",
   "by": "probes/probe-ordnance.mjs",
   "hold": {
-    "count": 368,
+    "count": 370,
     "prefixes": {
       "atlantica:": 150,
       "dailyplanet:": 20,
-      "watch:": 192,
+      "watch:": 194,
       "week:": 6
     }
   },
-  "today": "2026-12-29",
+  "today": "2026-12-30",
   "thisWeek": "2026-12-27",
   "note": "THE FIRING LOG. What the fleet has actually published, read from the Worker's own KV. A schedule that nobody checks is a promise nobody keeps.",
   "tubes": {
@@ -23,7 +23,7 @@
         "date": "2026-12-29",
         "figure": "serena-williams"
       },
-      "lastAgeDays": 0,
+      "lastAgeDays": 1,
       "missedLast14": [
         "2026-12-25",
         "2026-12-24",
@@ -149,7 +149,7 @@
       "status": "WARN",
       "fired": 20,
       "last": "2026-11-08",
-      "lastAgeDays": 51,
+      "lastAgeDays": 52,
       "recent": [
         "dailyplanet:anubis:2026-11-08",
         "dailyplanet:caesar:rubicon-letter-reading-caesar-s-real-words",
