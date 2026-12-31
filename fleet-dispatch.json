@@ -1,10 +1,10 @@
 {
-  "at": "2026-12-31T06:28:52.468Z",
+  "at": "2026-12-31T19:53:56.191Z",
   "by": "probes/probe-ordnance.mjs",
   "hold": {
-    "count": 372,
+    "count": 373,
     "prefixes": {
-      "atlantica:": 150,
+      "atlantica:": 151,
       "dailyplanet:": 20,
       "watch:": 196,
       "week:": 6
@@ -18,12 +18,12 @@
       "id": "ATLANTICA",
       "cadence": "daily",
       "status": "OK",
-      "fired": 137,
+      "fired": 138,
       "last": {
-        "date": "2026-12-29",
-        "figure": "serena-williams"
+        "date": "2026-12-31",
+        "figure": "marcus-aurelius"
       },
-      "lastAgeDays": 2,
+      "lastAgeDays": 0,
       "missedLast14": [
         "2026-12-30",
         "2026-12-25",
@@ -36,6 +36,11 @@
         "2026-12-17"
       ],
       "recent": [
+        {
+          "figure": "marcus-aurelius",
+          "date": "2026-12-31",
+          "key": "atlantica:marcus-aurelius:2026-12-31"
+        },
         {
           "figure": "serena-williams",
           "date": "2026-12-29",
@@ -100,14 +105,9 @@
           "figure": "bram-stoker",
           "date": "2026-11-29",
           "key": "atlantica:bram-stoker:2026-11-29"
-        },
-        {
-          "figure": "diego-velazquez",
-          "date": "2026-11-29",
-          "key": "atlantica:diego-velazquez:2026-11-29"
         }
       ],
-      "note": "137 dispatch(es) in the hold · last 2026-12-29 (serena-williams) · MISSED 9 of the last 14 days"
+      "note": "138 dispatch(es) in the hold · last 2026-12-31 (marcus-aurelius) · MISSED 9 of the last 14 days"
     },
     "THE WEEK": {
       "id": "THE WEEK",
