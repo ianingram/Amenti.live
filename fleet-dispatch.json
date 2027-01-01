@@ -1,16 +1,16 @@
 {
-  "at": "2026-12-31T19:53:56.191Z",
+  "at": "2027-01-01T06:59:21.921Z",
   "by": "probes/probe-ordnance.mjs",
   "hold": {
-    "count": 373,
+    "count": 376,
     "prefixes": {
-      "atlantica:": 151,
+      "atlantica:": 152,
       "dailyplanet:": 20,
-      "watch:": 196,
+      "watch:": 198,
       "week:": 6
     }
   },
-  "today": "2026-12-31",
+  "today": "2027-01-01",
   "thisWeek": "2026-12-27",
   "note": "THE FIRING LOG. What the fleet has actually published, read from the Worker's own KV. A schedule that nobody checks is a promise nobody keeps.",
   "tubes": {
@@ -18,10 +18,10 @@
       "id": "ATLANTICA",
       "cadence": "daily",
       "status": "OK",
-      "fired": 138,
+      "fired": 139,
       "last": {
-        "date": "2026-12-31",
-        "figure": "marcus-aurelius"
+        "date": "2027-01-01",
+        "figure": "tacitus"
       },
       "lastAgeDays": 0,
       "missedLast14": [
@@ -32,10 +32,14 @@
         "2026-12-21",
         "2026-12-20",
         "2026-12-19",
-        "2026-12-18",
-        "2026-12-17"
+        "2026-12-18"
       ],
       "recent": [
+        {
+          "figure": "tacitus",
+          "date": "2027-01-01",
+          "key": "atlantica:tacitus:2027-01-01"
+        },
         {
           "figure": "marcus-aurelius",
           "date": "2026-12-31",
@@ -100,14 +104,9 @@
           "figure": "plato",
           "date": "2026-12-01",
           "key": "atlantica:plato:2026-12-01"
-        },
-        {
-          "figure": "bram-stoker",
-          "date": "2026-11-29",
-          "key": "atlantica:bram-stoker:2026-11-29"
         }
       ],
-      "note": "138 dispatch(es) in the hold · last 2026-12-31 (marcus-aurelius) · MISSED 9 of the last 14 days"
+      "note": "139 dispatch(es) in the hold · last 2027-01-01 (tacitus) · MISSED 8 of the last 14 days"
     },
     "THE WEEK": {
       "id": "THE WEEK",
@@ -150,7 +149,7 @@
       "status": "WARN",
       "fired": 20,
       "last": "2026-11-08",
-      "lastAgeDays": 53,
+      "lastAgeDays": 54,
       "recent": [
         "dailyplanet:anubis:2026-11-08",
         "dailyplanet:caesar:rubicon-letter-reading-caesar-s-real-words",
