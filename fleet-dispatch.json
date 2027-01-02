@@ -1,16 +1,16 @@
 {
-  "at": "2027-01-01T19:54:55.324Z",
+  "at": "2027-01-02T06:27:31.799Z",
   "by": "probes/probe-ordnance.mjs",
   "hold": {
-    "count": 376,
+    "count": 377,
     "prefixes": {
       "atlantica:": 152,
       "dailyplanet:": 20,
-      "watch:": 198,
+      "watch:": 199,
       "week:": 6
     }
   },
-  "today": "2027-01-01",
+  "today": "2027-01-02",
   "thisWeek": "2026-12-27",
   "note": "THE FIRING LOG. What the fleet has actually published, read from the Worker's own KV. A schedule that nobody checks is a promise nobody keeps.",
   "tubes": {
@@ -23,7 +23,7 @@
         "date": "2027-01-01",
         "figure": "tacitus"
       },
-      "lastAgeDays": 0,
+      "lastAgeDays": 1,
       "missedLast14": [
         "2026-12-30",
         "2026-12-25",
@@ -31,8 +31,7 @@
         "2026-12-22",
         "2026-12-21",
         "2026-12-20",
-        "2026-12-19",
-        "2026-12-18"
+        "2026-12-19"
       ],
       "recent": [
         {
@@ -106,7 +105,7 @@
           "key": "atlantica:plato:2026-12-01"
         }
       ],
-      "note": "139 dispatch(es) in the hold · last 2027-01-01 (tacitus) · MISSED 8 of the last 14 days"
+      "note": "139 dispatch(es) in the hold · last 2027-01-01 (tacitus) · MISSED 7 of the last 14 days"
     },
     "THE WEEK": {
       "id": "THE WEEK",
@@ -149,7 +148,7 @@
       "status": "WARN",
       "fired": 20,
       "last": "2026-11-08",
-      "lastAgeDays": 54,
+      "lastAgeDays": 55,
       "recent": [
         "dailyplanet:anubis:2026-11-08",
         "dailyplanet:caesar:rubicon-letter-reading-caesar-s-real-words",
